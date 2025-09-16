@@ -32,6 +32,8 @@ module.exports = {
     },
   },
   plugins: [
+    require('@tailwindcss/forms'),
+    require('@tailwindcss/typography'),
     // Custom plugin for connection-based optimizations
     function({ addUtilities, theme }) {
       const newUtilities = {
