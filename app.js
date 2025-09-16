@@ -132,6 +132,9 @@ function app() {
             this.lastUpdated = 'Just loaded';
             this.connectionStatus = { color: 'bg-yellow-400', text: '3G Connection' };
             
+            // Remove Tailwind CSS for 3G optimization
+            this.removeTailwindCSS();
+            
             // Apply medium optimizations immediately
             this.applyOptimizations('medium');
             
@@ -522,6 +525,9 @@ function app() {
             document.body.className = document.body.className.replace(/optimization-\w+/g, '');
             document.body.classList.add(`optimization-${level}`);
             
+            // Apply CSS based on connection speed
+            this.applyCSSForConnection(level);
+            
             // Apply lightweight mode if enabled or on slow connections
             if (this.lightweightMode || level === 'slow') {
                 this.applyLightweightOptimizations(level);
@@ -544,6 +550,19 @@ function app() {
             console.log(`Applied ${level} optimizations:`, config);
         },
 
+        // Apply CSS based on connection speed
+        applyCSSForConnection(level) {
+            if (level === 'fast') {
+                // Load Tailwind CSS for fast connections
+                this.loadTailwindCSS();
+                console.log('Fast connection detected - loading Tailwind CSS');
+            } else {
+                // Remove Tailwind CSS for 3G/slow connections
+                this.removeTailwindCSS();
+                console.log(`${level} connection detected - using critical CSS only`);
+            }
+        },
+
         // Apply lightweight optimizations for 3G/slow connections
         applyLightweightOptimizations(level) {
             console.log('Applying lightweight optimizations for 3G connection...');
@@ -563,11 +582,7 @@ function app() {
 
         // Remove external CSS dependencies
         removeExternalCSS() {
-            // Remove Tailwind CSS if loaded
-            const tailwindLink = document.querySelector('link[href*="output.css"]');
-            if (tailwindLink) {
-                tailwindLink.remove();
-            }
+            this.removeTailwindCSS();
             
             // Remove other external stylesheets
             const externalStyles = document.querySelectorAll('link[rel="stylesheet"]:not([href^="data:"])');
@@ -576,6 +591,79 @@ function app() {
                     link.remove();
                 }
             });
+        },
+
+        // Remove Tailwind CSS for 3G optimization
+        removeTailwindCSS() {
+            const tailwindLink = document.querySelector('link[href*="output.css"]');
+            if (tailwindLink) {
+                tailwindLink.remove();
+                console.log('Tailwind CSS removed for 3G optimization');
+            }
+        },
+
+        // Load Tailwind CSS for fast connections
+        loadTailwindCSS() {
+            // Check if already loaded
+            if (document.querySelector('link[href*="output.css"]')) {
+                return;
+            }
+            
+            console.log('Loading Tailwind CSS for fast connection...');
+            
+            // Create Tailwind CSS link
+            const tailwindLink = document.createElement('link');
+            tailwindLink.rel = 'stylesheet';
+            tailwindLink.href = 'dist/output.css';
+            tailwindLink.id = 'tailwind-css';
+            tailwindLink.onload = () => {
+                console.log('Tailwind CSS loaded successfully');
+                this.addBeautifulStyling();
+            };
+            tailwindLink.onerror = () => {
+                console.log('Tailwind CSS failed to load, keeping critical CSS');
+            };
+            
+            document.head.appendChild(tailwindLink);
+        },
+
+        // Add beautiful styling for fast connections
+        addBeautifulStyling() {
+            // Remove existing beautiful styling
+            const existing = document.getElementById('beautiful-styling');
+            if (existing) existing.remove();
+            
+            const style = document.createElement('style');
+            style.id = 'beautiful-styling';
+            style.textContent = `
+                /* Beautiful styling for fast connections */
+                .optimization-fast .optimization-card {
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    transition: all 0.3s ease;
+                }
+                .optimization-fast .optimization-card:hover {
+                    transform: translateY(-5px) scale(1.02);
+                    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+                }
+                .optimization-fast .btn {
+                    transition: all 0.3s ease;
+                    position: relative;
+                    overflow: hidden;
+                }
+                .optimization-fast .btn:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+                }
+                .optimization-fast .connection-indicator {
+                    animation: pulse 2s infinite;
+                }
+                @keyframes pulse {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.5; }
+                }
+            `;
+            document.head.appendChild(style);
         },
 
         // Apply minimal inline styles

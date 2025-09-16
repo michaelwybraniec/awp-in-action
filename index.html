@@ -4,7 +4,80 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Self-Optimizing Frontend App</title>
-    <link rel="stylesheet" href="dist/output.css">
+    <!-- Critical CSS for immediate 3G loading -->
+    <style>
+        /* Critical CSS - loads immediately for 3G */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.4; 
+            color: #333; 
+            background: #f8f9fa;
+            font-size: 14px;
+        }
+        .app { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .header { 
+            background: white; 
+            padding: 1rem; 
+            margin-bottom: 1rem; 
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card { 
+            background: white; 
+            padding: 1rem; 
+            border-radius: 5px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .status { 
+            display: inline-block; 
+            width: 10px; 
+            height: 10px; 
+            border-radius: 50%; 
+            margin-right: 5px;
+        }
+        .grid { display: grid; gap: 0.5rem; }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+        .btn { 
+            padding: 0.4rem 0.8rem; 
+            border: none; 
+            border-radius: 3px; 
+            cursor: pointer; 
+            font-size: 12px;
+            margin: 0.2rem;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .text-center { text-align: center; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        
+        /* Connection status colors */
+        .status-slow { background: #dc3545; }
+        .status-medium { background: #ffc107; }
+        .status-fast { background: #28a745; }
+        .status-unknown { background: #6c757d; }
+        
+        /* 3G optimizations - no animations by default */
+        .optimization-slow * { transition: none !important; }
+        .optimization-slow .card:hover { transform: none !important; }
+        .optimization-slow img { opacity: 0.8; }
+        
+        /* Fast mode styles - will be overridden by Tailwind */
+        .optimization-fast .card { 
+            transition: all 0.3s ease; 
+        }
+        .optimization-fast .card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+        }
+        .optimization-fast .btn:hover { 
+            transform: scale(1.05); 
+        }
+    </style>
+    
+    <!-- Tailwind CSS will be loaded dynamically for fast connections -->
     <script defer src="node_modules/alpinejs/dist/cdn.min.js"></script>
     <script>
         // Alpine.js configuration
@@ -14,7 +87,7 @@
     </script>
     <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="optimization-medium">
     <div id="app" x-data="app()">
         <!-- App Header -->
         <header class="bg-white shadow-md sticky top-0 z-50">

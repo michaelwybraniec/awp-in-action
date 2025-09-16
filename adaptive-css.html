@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive CSS Self-Optimizing App</title>
+    
+    <!-- Critical CSS - loads immediately for 3G -->
+    <style id="critical-css">
+        /* Critical CSS for immediate 3G loading */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.4; 
+            color: #333; 
+            background: #f8f9fa;
+            font-size: 14px;
+        }
+        .app { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .header { 
+            background: white; 
+            padding: 1rem; 
+            margin-bottom: 1rem; 
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card { 
+            background: white; 
+            padding: 1rem; 
+            border-radius: 5px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .status { 
+            display: inline-block; 
+            width: 10px; 
+            height: 10px; 
+            border-radius: 50%; 
+            margin-right: 5px;
+        }
+        .grid { display: grid; gap: 0.5rem; }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+        .btn { 
+            padding: 0.4rem 0.8rem; 
+            border: none; 
+            border-radius: 3px; 
+            cursor: pointer; 
+            font-size: 12px;
+            margin: 0.2rem;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .text-center { text-align: center; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        
+        /* Connection status colors */
+        .status-slow { background: #dc3545; }
+        .status-medium { background: #ffc107; }
+        .status-fast { background: #28a745; }
+        .status-unknown { background: #6c757d; }
+        
+        /* 3G optimizations - no animations by default */
+        .mode-3g * { transition: none !important; }
+        .mode-3g .card:hover { transform: none !important; }
+        .mode-3g img { opacity: 0.8; }
+        
+        /* Fast mode styles - will be overridden by Tailwind */
+        .mode-fast .card { 
+            transition: all 0.3s ease; 
+        }
+        .mode-fast .card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+        }
+        .mode-fast .btn:hover { 
+            transform: scale(1.05); 
+        }
+    </style>
+    
+    <!-- Alpine.js - loads immediately -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <div id="app" class="app" x-data="app()">
+        <!-- Header -->
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="font-size: 1.2rem; font-weight: bold;">Adaptive CSS Self-Optimizing App</h1>
+                <div style="display: flex; align-items: center;">
+                    <span class="status" 
+                          :class="{
+                              'status-slow': connectionLevel === 'slow',
+                              'status-medium': connectionLevel === 'medium',
+                              'status-fast': connectionLevel === 'fast',
+                              'status-unknown': connectionLevel === 'unknown'
+                          }"
+                          :title="connectionStatus.text"></span>
+                    <span x-text="connectionStatus.text"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="card">
+            <h2 class="mb-1">Connection Information</h2>
+            <div class="grid grid-3">
+                <div>
+                    <strong>Speed:</strong>
+                    <div x-text="connectionSpeed"></div>
+                </div>
+                <div>
+                    <strong>Mode:</strong>
+                    <div x-text="optimizationLevel"></div>
+                </div>
+                <div>
+                    <strong>CSS:</strong>
+                    <div x-text="cssMode"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="card">
+            <h2 class="mb-1">Speed Test & CSS Switching</h2>
+            <div class="text-center">
+                <button class="btn btn-primary" @click="runSpeedTest()">Test Speed</button>
+                <button class="btn btn-secondary" @click="simulateConnection('slow')">Simulate 3G</button>
+                <button class="btn btn-secondary" @click="simulateConnection('fast')">Simulate 4G</button>
+                <button class="btn btn-secondary" @click="toggleCSS()">Toggle CSS Mode</button>
+            </div>
+        </div>
+
+        <!-- Dynamic Content -->
+        <div class="card" id="dynamicContent">
+            <h2 class="mb-1">Features & Visual Effects</h2>
+            <div id="featureContent">
+                <p>✅ Page loaded with critical CSS</p>
+                <p>⏳ Detecting connection speed...</p>
+                <p>⏳ Loading appropriate CSS...</p>
+            </div>
+        </div>
+
+        <!-- Beautiful Cards for Fast Connections -->
+        <div class="card" x-show="connectionLevel === 'fast'" 
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 transform scale-95"
+             x-transition:enter-end="opacity-100 transform scale-100">
+            <h2 class="mb-1">🎨 Beautiful UI (Fast Connection Only)</h2>
+            <div class="grid grid-3">
+                <div class="feature-card">
+                    <h3>✨ Animations</h3>
+                    <p>Smooth transitions and hover effects</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎭 Visual Effects</h3>
+                    <p>Shadows, gradients, and modern styling</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🚀 Performance</h3>
+                    <p>Full Tailwind CSS with all features</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Minimal Cards for 3G -->
+        <div class="card" x-show="connectionLevel !== 'fast'">
+            <h2 class="mb-1">⚡ Minimal UI (3G Optimized)</h2>
+            <div class="grid grid-3">
+                <div>
+                    <h3>Basic Features</h3>
+                    <p>Essential functionality only</p>
+                </div>
+                <div>
+                    <h3>Fast Loading</h3>
+                    <p>Minimal CSS for quick rendering</p>
+                </div>
+                <div>
+                    <h3>Bandwidth Friendly</h3>
+                    <p>Optimized for slow connections</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Adaptive CSS Self-Optimizing App
+        function app() {
+            return {
+                // Connection state
+                connectionSpeed: 'Detecting...',
+                optimizationLevel: 'Loading...',
+                connectionLevel: 'unknown',
+                cssMode: 'Critical CSS',
+                connectionStatus: { text: 'Checking...' },
+                speedTestRunning: false,
+                tailwindLoaded: false,
+                
+                // Speed configuration
+                speedConfig: {
+                    slow: { 
+                        name: '3G/Slow', 
+                        text: 'Slow 3G',
+                        css: 'minimal'
+                    },
+                    medium: { 
+                        name: '3G/Medium', 
+                        text: 'Standard 3G',
+                        css: 'minimal'
+                    },
+                    fast: { 
+                        name: '4G/Fast', 
+                        text: 'Fast 4G',
+                        css: 'tailwind'
+                    }
+                },
+
+                // Initialize app
+                init() {
+                    console.log('Initializing adaptive CSS app...');
+                    
+                    // Start with 3G-optimized settings
+                    this.apply3GOptimizations();
+                    
+                    // Non-blocking connection detection
+                    this.detectConnectionSpeedNonBlocking();
+                    
+                    // Setup event listeners
+                    this.setupEventListeners();
+                },
+
+                // Apply 3G optimizations immediately
+                apply3GOptimizations() {
+                    console.log('Applying 3G optimizations...');
+                    
+                    // Set 3G mode
+                    this.connectionLevel = 'medium';
+                    this.connectionSpeed = '3G (Detecting...)';
+                    this.optimizationLevel = '3G-Optimized';
+                    this.cssMode = 'Critical CSS';
+                    this.connectionStatus = { text: '3G Connection' };
+                    
+                    // Apply 3G body class
+                    document.body.className = 'mode-3g';
+                    
+                    // Remove Tailwind if loaded
+                    this.removeTailwindCSS();
+                    
+                    console.log('3G optimizations applied');
+                },
+
+                // Non-blocking connection detection
+                detectConnectionSpeedNonBlocking() {
+                    // Method 1: Use Navigator Connection API (instant)
+                    if (navigator.connection) {
+                        const conn = navigator.connection;
+                        const level = this.classifyConnectionInstant(conn.effectiveType, conn.downlink);
+                        this.updateConnection(level);
+                        return;
+                    }
+
+                    // Method 2: Start with 3G assumptions, test in background
+                    console.log('No connection API, using 3G defaults with background testing');
+                    
+                    // Run background speed test after page loads
+                    setTimeout(() => {
+                        this.performBackgroundSpeedTest();
+                    }, 2000);
+                },
+
+                // Instant connection classification
+                classifyConnectionInstant(effectiveType, downlink) {
+                    if (effectiveType === '4g') return 'fast';
+                    if (effectiveType === '3g') return 'medium';
+                    if (effectiveType === '2g' || effectiveType === 'slow-2g') return 'slow';
+                    
+                    if (downlink && downlink > 1.5) return 'fast';
+                    if (downlink && downlink > 0.5) return 'medium';
+                    
+                    return 'medium'; // Default to 3G
+                },
+
+                // Update connection information
+                updateConnection(level) {
+                    const config = this.speedConfig[level];
+                    if (!config) return;
+
+                    this.connectionLevel = level;
+                    this.connectionSpeed = config.name;
+                    this.optimizationLevel = config.name;
+                    this.connectionStatus = { text: config.text };
+                    this.lastUpdated = new Date().toLocaleTimeString();
+
+                    // Apply CSS based on connection speed
+                    this.applyCSSForConnection(level);
+
+                    // Update features
+                    this.updateFeatures(level);
+
+                    console.log(`Updated to ${level} connection:`, config);
+                },
+
+                // Apply CSS based on connection speed
+                applyCSSForConnection(level) {
+                    if (level === 'fast') {
+                        this.loadTailwindCSS();
+                        document.body.className = 'mode-fast';
+                        this.cssMode = 'Tailwind CSS';
+                    } else {
+                        this.removeTailwindCSS();
+                        document.body.className = 'mode-3g';
+                        this.cssMode = 'Critical CSS';
+                    }
+                },
+
+                // Load Tailwind CSS for fast connections
+                loadTailwindCSS() {
+                    if (this.tailwindLoaded) return;
+                    
+                    console.log('Loading Tailwind CSS for fast connection...');
+                    
+                    // Create Tailwind CSS link
+                    const tailwindLink = document.createElement('link');
+                    tailwindLink.rel = 'stylesheet';
+                    tailwindLink.href = 'dist/output.css';
+                    tailwindLink.id = 'tailwind-css';
+                    tailwindLink.onload = () => {
+                        console.log('Tailwind CSS loaded successfully');
+                        this.tailwindLoaded = true;
+                        this.cssMode = 'Tailwind CSS';
+                        
+                        // Add beautiful styling after Tailwind loads
+                        this.addBeautifulStyling();
+                    };
+                    tailwindLink.onerror = () => {
+                        console.log('Tailwind CSS failed to load, keeping critical CSS');
+                        this.cssMode = 'Critical CSS (Fallback)';
+                    };
+                    
+                    document.head.appendChild(tailwindLink);
+                },
+
+                // Remove Tailwind CSS for 3G connections
+                removeTailwindCSS() {
+                    const tailwindLink = document.getElementById('tailwind-css');
+                    if (tailwindLink) {
+                        tailwindLink.remove();
+                        this.tailwindLoaded = false;
+                        console.log('Tailwind CSS removed for 3G optimization');
+                    }
+                },
+
+                // Add beautiful styling for fast connections
+                addBeautifulStyling() {
+                    const style = document.createElement('style');
+                    style.id = 'beautiful-styling';
+                    style.textContent = `
+                        /* Beautiful styling for fast connections */
+                        .feature-card {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            padding: 1.5rem;
+                            border-radius: 10px;
+                            text-align: center;
+                            transition: all 0.3s ease;
+                        }
+                        .feature-card:hover {
+                            transform: translateY(-5px) scale(1.02);
+                            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                        }
+                        .feature-card h3 {
+                            font-size: 1.2rem;
+                            margin-bottom: 0.5rem;
+                            font-weight: bold;
+                        }
+                        .feature-card p {
+                            font-size: 0.9rem;
+                            opacity: 0.9;
+                        }
+                        
+                        /* Enhanced button styling */
+                        .btn {
+                            transition: all 0.3s ease;
+                            position: relative;
+                            overflow: hidden;
+                        }
+                        .btn:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                        }
+                        .btn:active {
+                            transform: translateY(0);
+                        }
+                        
+                        /* Beautiful card animations */
+                        .card {
+                            transition: all 0.3s ease;
+                        }
+                        .card:hover {
+                            transform: translateY(-3px);
+                            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+                        }
+                    `;
+                    document.head.appendChild(style);
+                },
+
+                // Update features based on connection
+                updateFeatures(level) {
+                    const content = document.getElementById('featureContent');
+                    let html = '';
+
+                    if (level === 'fast') {
+                        html = `
+                            <p>✅ Tailwind CSS loaded</p>
+                            <p>✅ Beautiful animations enabled</p>
+                            <p>✅ Visual effects active</p>
+                            <p>✅ Full feature set available</p>
+                        `;
+                    } else {
+                        html = `
+                            <p>✅ Critical CSS only (3G optimized)</p>
+                            <p>✅ Minimal animations</p>
+                            <p>✅ Fast loading</p>
+                            <p>✅ Bandwidth friendly</p>
+                        `;
+                    }
+
+                    content.innerHTML = html;
+                },
+
+                // Background speed test
+                async performBackgroundSpeedTest() {
+                    if (this.speedTestRunning) return;
+                    this.speedTestRunning = true;
+                    
+                    console.log('Running background speed test...');
+                    
+                    try {
+                        const startTime = performance.now();
+                        const testData = '0'.repeat(1024); // 1KB test
+                        const testUrl = `data:text/plain;base64,${btoa(testData)}`;
+                        
+                        const response = await fetch(testUrl, { 
+                            cache: 'no-cache',
+                            signal: AbortSignal.timeout(3000)
+                        });
+                        
+                        if (response.ok) {
+                            const duration = performance.now() - startTime;
+                            const level = duration < 100 ? 'fast' : duration < 300 ? 'medium' : 'slow';
+                            
+                            // Only update if significantly different
+                            if (level !== this.connectionLevel) {
+                                this.updateConnection(level);
+                            }
+                        }
+                    } catch (error) {
+                        console.log('Background speed test failed, keeping current settings');
+                    } finally {
+                        this.speedTestRunning = false;
+                    }
+                },
+
+                // Simulate connection for testing
+                simulateConnection(level) {
+                    console.log(`Simulating ${level} connection...`);
+                    this.updateConnection(level);
+                },
+
+                // Run speed test manually
+                runSpeedTest() {
+                    if (this.speedTestRunning) {
+                        console.log('Speed test already running...');
+                        return;
+                    }
+                    
+                    this.connectionStatus = { text: 'Testing...' };
+                    this.performBackgroundSpeedTest();
+                },
+
+                // Toggle CSS mode manually
+                toggleCSS() {
+                    if (this.connectionLevel === 'fast') {
+                        this.removeTailwindCSS();
+                        document.body.className = 'mode-3g';
+                        this.cssMode = 'Critical CSS (Manual)';
+                    } else {
+                        this.loadTailwindCSS();
+                        document.body.className = 'mode-fast';
+                        this.cssMode = 'Tailwind CSS (Manual)';
+                    }
+                },
+
+                // Setup event listeners
+                setupEventListeners() {
+                    // Monitor connection changes
+                    if (navigator.connection) {
+                        navigator.connection.addEventListener('change', () => {
+                            const conn = navigator.connection;
+                            const level = this.classifyConnectionInstant(conn.effectiveType, conn.downlink);
+                            this.updateConnection(level);
+                        });
+                    }
+
+                    // Monitor online/offline
+                    window.addEventListener('online', () => {
+                        this.updateConnection('medium');
+                    });
+
+                    window.addEventListener('offline', () => {
+                        this.updateConnection('slow');
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
