@@ -1,6 +1,7 @@
 // Self-Optimizing Frontend App - Main JavaScript
 // This file contains the core functionality for speed detection and optimization
 
+// Alpine.js component for the main app
 function app() {
     return {
         // Connection state
@@ -48,6 +49,12 @@ function app() {
             console.log('Initializing self-optimizing frontend app...');
             this.detectConnectionSpeed();
             this.setupSpeedMonitoring();
+            
+            // Alpine.js specific initialization
+            this.$nextTick(() => {
+                console.log('Alpine.js DOM ready');
+                this.updateDisplay();
+            });
         },
 
         // Detect connection speed using multiple methods
@@ -209,6 +216,34 @@ function app() {
             setInterval(() => {
                 this.detectConnectionSpeed();
             }, 30000);
+        },
+
+        // Update display elements
+        updateDisplay() {
+            // Force Alpine.js to re-evaluate reactive properties
+            this.$forceUpdate();
+        },
+
+        // Alpine.js reactive getters
+        get connectionStatusClass() {
+            return this.connectionStatus.color;
+        },
+
+        get isSlowConnection() {
+            return this.optimizationLevel === 'Slow';
+        },
+
+        get isMediumConnection() {
+            return this.optimizationLevel === 'Medium';
+        },
+
+        get isFastConnection() {
+            return this.optimizationLevel === 'Fast';
         }
     }
+}
+
+// Export for module systems if needed
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { app };
 }
