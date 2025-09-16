@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3G-First Self-Optimizing App</title>
+    <!-- Minimal critical CSS - loads instantly -->
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.4; 
+            color: #333; 
+            background: #f8f9fa;
+            font-size: 14px;
+        }
+        .app { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .header { 
+            background: white; 
+            padding: 1rem; 
+            margin-bottom: 1rem; 
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card { 
+            background: white; 
+            padding: 1rem; 
+            border-radius: 5px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .status { 
+            display: inline-block; 
+            width: 10px; 
+            height: 10px; 
+            border-radius: 50%; 
+            margin-right: 5px;
+        }
+        .grid { display: grid; gap: 0.5rem; }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+        .btn { 
+            padding: 0.4rem 0.8rem; 
+            border: none; 
+            border-radius: 3px; 
+            cursor: pointer; 
+            font-size: 12px;
+            margin: 0.2rem;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .text-center { text-align: center; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        
+        /* Connection status colors */
+        .status-slow { background: #dc3545; }
+        .status-medium { background: #ffc107; }
+        .status-fast { background: #28a745; }
+        .status-unknown { background: #6c757d; }
+        
+        /* 3G optimizations - no animations by default */
+        * { transition: none !important; }
+        .card:hover { transform: none !important; }
+        img { opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div id="app" class="app">
+        <!-- Header loads immediately -->
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="font-size: 1.2rem; font-weight: bold;">3G-First Self-Optimizing App</h1>
+                <div style="display: flex; align-items: center;">
+                    <span class="status status-unknown" id="connectionStatus"></span>
+                    <span id="connectionText">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content loads immediately -->
+        <div class="card">
+            <h2 class="mb-1">Connection Information</h2>
+            <div class="grid grid-3">
+                <div>
+                    <strong>Speed:</strong>
+                    <div id="connectionSpeed">Detecting...</div>
+                </div>
+                <div>
+                    <strong>Mode:</strong>
+                    <div id="optimizationLevel">3G-Optimized</div>
+                </div>
+                <div>
+                    <strong>Status:</strong>
+                    <div id="lastUpdated">Just loaded</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls load immediately -->
+        <div class="card">
+            <h2 class="mb-1">Speed Test</h2>
+            <div class="text-center">
+                <button class="btn btn-primary" onclick="app.runSpeedTest()">Test Speed</button>
+                <button class="btn btn-secondary" onclick="app.simulateConnection('slow')">Simulate 3G</button>
+                <button class="btn btn-secondary" onclick="app.simulateConnection('fast')">Simulate 4G</button>
+            </div>
+        </div>
+
+        <!-- Dynamic content -->
+        <div class="card" id="dynamicContent">
+            <h2 class="mb-1">Features</h2>
+            <div id="featureContent">
+                <p>✅ Page loaded instantly (3G-optimized)</p>
+                <p>✅ No blocking speed tests</p>
+                <p>✅ Minimal CSS dependencies</p>
+                <p>⏳ Detecting connection speed...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 3G-First Self-Optimizing App - No blocking operations
+        const app = {
+            // Connection state - starts with 3G assumptions
+            connectionSpeed: '3G (Detecting...)',
+            optimizationLevel: '3G-Optimized',
+            lastUpdated: 'Just loaded',
+            currentLevel: 'medium', // Start with medium (3G) assumptions
+            speedTestRunning: false,
+            
+            // Speed configuration
+            speedConfig: {
+                slow: { 
+                    name: '3G/Slow', 
+                    color: 'status-slow',
+                    text: 'Slow 3G',
+                    features: ['basic', 'text', 'minimal']
+                },
+                medium: { 
+                    name: '3G/Medium', 
+                    color: 'status-medium',
+                    text: 'Standard 3G',
+                    features: ['basic', 'text', 'images', 'simple']
+                },
+                fast: { 
+                    name: '4G/Fast', 
+                    color: 'status-fast',
+                    text: 'Fast 4G',
+                    features: ['basic', 'text', 'images', 'animations', 'effects']
+                }
+            },
+
+            // Initialize app - NON-BLOCKING
+            init() {
+                console.log('Initializing 3G-first self-optimizing app...');
+                
+                // Start with 3G-optimized settings immediately
+                this.apply3GOptimizations();
+                
+                // Non-blocking connection detection
+                this.detectConnectionSpeedNonBlocking();
+                
+                // Setup event listeners
+                this.setupEventListeners();
+                
+                console.log('App initialized - ready for 3G users');
+            },
+
+            // Apply 3G optimizations immediately
+            apply3GOptimizations() {
+                console.log('Applying 3G optimizations...');
+                
+                // Ensure no animations
+                document.body.style.setProperty('transition', 'none', 'important');
+                document.body.style.setProperty('animation', 'none', 'important');
+                
+                // Optimize images
+                const images = document.querySelectorAll('img');
+                images.forEach(img => {
+                    img.style.opacity = '0.8';
+                    img.style.filter = 'blur(0.5px)';
+                });
+                
+                // Update UI to show 3G mode
+                this.updateConnectionUI('medium');
+            },
+
+            // Non-blocking connection detection
+            detectConnectionSpeedNonBlocking() {
+                // Method 1: Use Navigator Connection API (instant)
+                if (navigator.connection) {
+                    const conn = navigator.connection;
+                    const level = this.classifyConnectionInstant(conn.effectiveType, conn.downlink);
+                    this.updateConnection(level);
+                    return;
+                }
+
+                // Method 2: Start with 3G assumptions, test in background
+                this.updateConnection('medium'); // Default to 3G
+                
+                // Run speed test in background (non-blocking)
+                setTimeout(() => {
+                    this.performBackgroundSpeedTest();
+                }, 1000); // Wait 1 second after page load
+            },
+
+            // Instant connection classification
+            classifyConnectionInstant(effectiveType, downlink) {
+                // Use only what's immediately available
+                if (effectiveType === '4g') return 'fast';
+                if (effectiveType === '3g') return 'medium';
+                if (effectiveType === '2g' || effectiveType === 'slow-2g') return 'slow';
+                
+                if (downlink && downlink > 1.5) return 'fast';
+                if (downlink && downlink > 0.5) return 'medium';
+                
+                return 'medium'; // Default to 3G
+            },
+
+            // Background speed test (non-blocking)
+            async performBackgroundSpeedTest() {
+                if (this.speedTestRunning) return;
+                this.speedTestRunning = true;
+                
+                console.log('Running background speed test...');
+                
+                try {
+                    const startTime = performance.now();
+                    const testData = '0'.repeat(512); // Small 512 byte test
+                    const testUrl = `data:text/plain;base64,${btoa(testData)}`;
+                    
+                    const response = await fetch(testUrl, { 
+                        cache: 'no-cache',
+                        signal: AbortSignal.timeout(2000) // 2 second timeout
+                    });
+                    
+                    if (response.ok) {
+                        const duration = performance.now() - startTime;
+                        const level = duration < 50 ? 'fast' : duration < 200 ? 'medium' : 'slow';
+                        
+                        // Only update if significantly different
+                        if (level !== this.currentLevel) {
+                            this.updateConnection(level);
+                        }
+                    }
+                } catch (error) {
+                    console.log('Background speed test failed, keeping 3G mode');
+                } finally {
+                    this.speedTestRunning = false;
+                }
+            },
+
+            // Update connection information
+            updateConnection(level) {
+                const config = this.speedConfig[level];
+                if (!config) return;
+
+                this.currentLevel = level;
+                this.connectionSpeed = config.name;
+                this.optimizationLevel = config.name;
+                this.lastUpdated = new Date().toLocaleTimeString();
+
+                // Update UI
+                this.updateConnectionUI(level);
+                this.loadFeatures(config.features);
+
+                console.log(`Updated to ${level} connection:`, config);
+            },
+
+            // Update connection UI
+            updateConnectionUI(level) {
+                const config = this.speedConfig[level];
+                document.getElementById('connectionStatus').className = `status ${config.color}`;
+                document.getElementById('connectionText').textContent = config.text;
+                document.getElementById('connectionSpeed').textContent = config.name;
+                document.getElementById('optimizationLevel').textContent = config.name;
+                document.getElementById('lastUpdated').textContent = this.lastUpdated;
+            },
+
+            // Load features based on connection speed
+            loadFeatures(features) {
+                const content = document.getElementById('featureContent');
+                let html = '';
+
+                if (features.includes('basic')) {
+                    html += '<p>✅ Page loaded instantly (3G-optimized)</p>';
+                }
+                
+                if (features.includes('text')) {
+                    html += '<p>✅ Text content optimized</p>';
+                }
+                
+                if (features.includes('minimal')) {
+                    html += '<p>✅ Minimal features for slow connections</p>';
+                }
+                
+                if (features.includes('images')) {
+                    html += '<p>✅ Image loading enabled</p>';
+                }
+                
+                if (features.includes('simple')) {
+                    html += '<p>✅ Simple interactions enabled</p>';
+                }
+                
+                if (features.includes('animations')) {
+                    html += '<p>✅ Animations enabled</p>';
+                }
+                
+                if (features.includes('effects')) {
+                    html += '<p>✅ Visual effects enabled</p>';
+                }
+
+                content.innerHTML = html;
+            },
+
+            // Simulate connection for testing
+            simulateConnection(level) {
+                console.log(`Simulating ${level} connection...`);
+                this.updateConnection(level);
+            },
+
+            // Run speed test manually (non-blocking)
+            runSpeedTest() {
+                if (this.speedTestRunning) {
+                    console.log('Speed test already running...');
+                    return;
+                }
+                
+                document.getElementById('connectionText').textContent = 'Testing...';
+                this.performBackgroundSpeedTest();
+            },
+
+            // Setup event listeners
+            setupEventListeners() {
+                // Monitor connection changes (non-blocking)
+                if (navigator.connection) {
+                    navigator.connection.addEventListener('change', () => {
+                        const conn = navigator.connection;
+                        const level = this.classifyConnectionInstant(conn.effectiveType, conn.downlink);
+                        this.updateConnection(level);
+                    });
+                }
+
+                // Monitor online/offline
+                window.addEventListener('online', () => {
+                    this.updateConnection('medium'); // Assume 3G when back online
+                });
+
+                window.addEventListener('offline', () => {
+                    this.updateConnection('slow');
+                });
+            }
+        };
+
+        // Initialize app immediately when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => app.init());
+        } else {
+            app.init();
+        }
+    </script>
+</body>
+</html>

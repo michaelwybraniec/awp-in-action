@@ -27,6 +27,8 @@ function app() {
         // Web Worker for speed testing
         speedWorker: null,
         workerSupported: false,
+        speedTestRunning: false,
+        currentLevel: 'unknown',
 
         // Enhanced speed classification system
         speedClassification: {
@@ -99,8 +101,17 @@ function app() {
 
         init() {
             console.log('Initializing self-optimizing frontend app...');
+            
+            // Start with 3G-optimized settings immediately (non-blocking)
+            this.apply3GOptimizations();
+            
+            // Initialize speed worker (non-blocking)
             this.initializeSpeedWorker();
-            this.detectConnectionSpeed();
+            
+            // Non-blocking connection detection
+            this.detectConnectionSpeedNonBlocking();
+            
+            // Setup monitoring (non-blocking)
             this.setupSpeedMonitoring();
             
             // Alpine.js specific initialization
@@ -108,6 +119,115 @@ function app() {
                 console.log('Alpine.js DOM ready');
                 this.updateDisplay();
             });
+        },
+
+        // Apply 3G optimizations immediately (non-blocking)
+        apply3GOptimizations() {
+            console.log('Applying 3G-first optimizations...');
+            
+            // Start with medium (3G) assumptions
+            this.currentLevel = 'medium';
+            this.connectionSpeed = '3G (Detecting...)';
+            this.optimizationLevel = '3G-Optimized';
+            this.lastUpdated = 'Just loaded';
+            this.connectionStatus = { color: 'bg-yellow-400', text: '3G Connection' };
+            
+            // Apply medium optimizations immediately
+            this.applyOptimizations('medium');
+            
+            // Update UI immediately
+            this.updateDisplay();
+        },
+
+        // Non-blocking connection detection
+        detectConnectionSpeedNonBlocking() {
+            // Method 1: Use Navigator Connection API (instant)
+            if (navigator.connection) {
+                const conn = navigator.connection;
+                const level = this.classifyConnectionInstant(conn.effectiveType, conn.downlink);
+                this.updateConnectionFromAPI(level, conn);
+                return;
+            }
+
+            // Method 2: Start with 3G assumptions, test in background
+            console.log('No connection API, using 3G defaults with background testing');
+            
+            // Run background speed test after page loads
+            setTimeout(() => {
+                this.performBackgroundSpeedTest();
+            }, 2000); // Wait 2 seconds after page load
+        },
+
+        // Instant connection classification (non-blocking)
+        classifyConnectionInstant(effectiveType, downlink) {
+            if (effectiveType === '4g') return 'fast';
+            if (effectiveType === '3g') return 'medium';
+            if (effectiveType === '2g' || effectiveType === 'slow-2g') return 'slow';
+            
+            if (downlink && downlink > 1.5) return 'fast';
+            if (downlink && downlink > 0.5) return 'medium';
+            
+            return 'medium'; // Default to 3G
+        },
+
+        // Update connection from API (instant)
+        updateConnectionFromAPI(level, connection) {
+            const speedData = this.analyzeConnectionAPI(connection);
+            this.updateConnectionInfo(speedData.type, level, speedData);
+        },
+
+        // Background speed test (non-blocking)
+        async performBackgroundSpeedTest() {
+            if (this.speedTestRunning) return;
+            this.speedTestRunning = true;
+            
+            console.log('Running background speed test...');
+            
+            try {
+                // Use Web Worker if available for non-blocking test
+                if (this.workerSupported && this.speedWorker) {
+                    this.speedWorker.postMessage({
+                        type: 'SPEED_TEST',
+                        data: { 
+                            testSizes: [512, 1024], // Smaller tests for 3G
+                            timeout: 3000 
+                        }
+                    });
+                } else {
+                    // Fallback to main thread with small test
+                    await this.performLightweightSpeedTest();
+                }
+            } catch (error) {
+                console.log('Background speed test failed, keeping current settings');
+            } finally {
+                this.speedTestRunning = false;
+            }
+        },
+
+        // Lightweight speed test for background
+        async performLightweightSpeedTest() {
+            const startTime = performance.now();
+            const testData = '0'.repeat(512); // Small 512 byte test
+            const testUrl = `data:text/plain;base64,${btoa(testData)}`;
+            
+            try {
+                const response = await fetch(testUrl, { 
+                    cache: 'no-cache',
+                    signal: AbortSignal.timeout(3000) // 3 second timeout
+                });
+                
+                if (response.ok) {
+                    const duration = performance.now() - startTime;
+                    const level = duration < 100 ? 'fast' : duration < 300 ? 'medium' : 'slow';
+                    
+                    // Only update if significantly different
+                    if (level !== this.currentLevel) {
+                        this.updateConnectionInfo('background-test', level, { duration });
+                    }
+                }
+            } catch (error) {
+                console.log('Lightweight speed test failed');
+            }
         },
 
         // Initialize Web Worker for speed testing
