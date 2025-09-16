@@ -15,6 +15,7 @@ function app() {
         
         // UI state
         mobileMenuOpen: false,
+        lightweightMode: false,
 
         // Speed detection configuration
         speedTestConfig: {
@@ -401,21 +402,153 @@ function app() {
             document.body.className = document.body.className.replace(/optimization-\w+/g, '');
             document.body.classList.add(`optimization-${level}`);
             
-            // Apply comprehensive optimizations
-            this.optimizeImages(config.maxImageQuality);
-            this.toggleAnimations(config.enableAnimations);
-            this.toggleEffects(config.enableEffects);
-            this.optimizeLazyLoading(config.lazyLoadThreshold);
-            this.optimizePreloading(config.preloadResources);
-            this.optimizeCompression(config.compressionLevel);
-            this.optimizeLayout(level);
-            this.optimizeFonts(level);
-            this.optimizeThirdParty(level);
-            this.loadFeaturesConditionally(level);
-            this.applyProgressiveEnhancement(level);
-            this.optimizeResponsiveLayout(level);
+            // Apply lightweight mode if enabled or on slow connections
+            if (this.lightweightMode || level === 'slow') {
+                this.applyLightweightOptimizations(level);
+            } else {
+                // Apply comprehensive optimizations
+                this.optimizeImages(config.maxImageQuality);
+                this.toggleAnimations(config.enableAnimations);
+                this.toggleEffects(config.enableEffects);
+                this.optimizeLazyLoading(config.lazyLoadThreshold);
+                this.optimizePreloading(config.preloadResources);
+                this.optimizeCompression(config.compressionLevel);
+                this.optimizeLayout(level);
+                this.optimizeFonts(level);
+                this.optimizeThirdParty(level);
+                this.loadFeaturesConditionally(level);
+                this.applyProgressiveEnhancement(level);
+                this.optimizeResponsiveLayout(level);
+            }
             
             console.log(`Applied ${level} optimizations:`, config);
+        },
+
+        // Apply lightweight optimizations for 3G/slow connections
+        applyLightweightOptimizations(level) {
+            console.log('Applying lightweight optimizations for 3G connection...');
+            
+            // Remove external CSS dependencies
+            this.removeExternalCSS();
+            
+            // Apply minimal inline styles
+            this.applyMinimalStyles();
+            
+            // Disable heavy features
+            this.disableHeavyFeatures();
+            
+            // Optimize for minimal bandwidth
+            this.optimizeForMinimalBandwidth();
+        },
+
+        // Remove external CSS dependencies
+        removeExternalCSS() {
+            // Remove Tailwind CSS if loaded
+            const tailwindLink = document.querySelector('link[href*="output.css"]');
+            if (tailwindLink) {
+                tailwindLink.remove();
+            }
+            
+            // Remove other external stylesheets
+            const externalStyles = document.querySelectorAll('link[rel="stylesheet"]:not([href^="data:"])');
+            externalStyles.forEach(link => {
+                if (!link.href.includes('styles.css')) {
+                    link.remove();
+                }
+            });
+        },
+
+        // Apply minimal inline styles
+        applyMinimalStyles() {
+            const styleId = 'lightweight-styles';
+            let style = document.getElementById(styleId);
+            
+            if (!style) {
+                style = document.createElement('style');
+                style.id = styleId;
+                document.head.appendChild(style);
+            }
+            
+            style.textContent = `
+                /* Minimal lightweight styles */
+                .lightweight-mode * { 
+                    transition: none !important; 
+                    animation: none !important; 
+                }
+                .lightweight-mode .card:hover { 
+                    transform: none !important; 
+                }
+                .lightweight-mode img { 
+                    opacity: 0.8; 
+                    filter: blur(0.5px); 
+                }
+                .lightweight-mode .btn { 
+                    padding: 0.4rem 0.8rem; 
+                    font-size: 0.8rem; 
+                }
+                .lightweight-mode .text-sm { 
+                    font-size: 0.75rem; 
+                }
+            `;
+            
+            document.body.classList.add('lightweight-mode');
+        },
+
+        // Disable heavy features
+        disableHeavyFeatures() {
+            // Remove advanced UI components
+            const advancedUI = document.getElementById('advanced-ui');
+            if (advancedUI) advancedUI.remove();
+            
+            // Remove social features
+            const socialSharing = document.getElementById('social-sharing');
+            if (socialSharing) socialSharing.remove();
+            
+            // Remove video features
+            const videoPlayer = document.getElementById('video-player');
+            if (videoPlayer) videoPlayer.remove();
+            
+            // Disable analytics
+            const analyticsScripts = document.querySelectorAll('script[src*="googletagmanager"]');
+            analyticsScripts.forEach(script => script.remove());
+        },
+
+        // Optimize for minimal bandwidth
+        optimizeForMinimalBandwidth() {
+            // Reduce image quality
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.style.opacity = '0.7';
+                img.style.filter = 'blur(0.5px)';
+            });
+            
+            // Simplify text content
+            const textElements = document.querySelectorAll('p, span, div');
+            textElements.forEach(el => {
+                if (el.textContent.length > 100) {
+                    el.textContent = el.textContent.substring(0, 100) + '...';
+                }
+            });
+        },
+
+        // Toggle lightweight mode
+        toggleLightweightMode() {
+            this.lightweightMode = !this.lightweightMode;
+            
+            if (this.lightweightMode) {
+                this.applyLightweightOptimizations(this.currentLevel || 'slow');
+            } else {
+                // Remove lightweight styles
+                const lightweightStyle = document.getElementById('lightweight-styles');
+                if (lightweightStyle) lightweightStyle.remove();
+                
+                document.body.classList.remove('lightweight-mode');
+                
+                // Reapply normal optimizations
+                this.applyOptimizations(this.currentLevel || 'medium');
+            }
+            
+            console.log(`Lightweight mode: ${this.lightweightMode ? 'enabled' : 'disabled'}`);
         },
 
         // Optimize lazy loading based on connection speed

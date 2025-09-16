@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightweight Self-Optimizing App</title>
+    <!-- Minimal inline CSS for immediate rendering -->
+    <style>
+        /* Critical CSS - inline for instant loading */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.5; 
+            color: #333; 
+            background: #f5f5f5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+        .header { 
+            background: white; 
+            padding: 1rem; 
+            margin-bottom: 1rem; 
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status { 
+            display: inline-block; 
+            width: 12px; 
+            height: 12px; 
+            border-radius: 50%; 
+            margin-right: 8px;
+        }
+        .card { 
+            background: white; 
+            padding: 1.5rem; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .grid { display: grid; gap: 1rem; }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .btn { 
+            padding: 0.5rem 1rem; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 0.9rem;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .text-center { text-align: center; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .hidden { display: none; }
+        
+        /* Connection status colors */
+        .status-slow { background: #dc3545; }
+        .status-medium { background: #ffc107; }
+        .status-fast { background: #28a745; }
+        .status-unknown { background: #6c757d; }
+        
+        /* Optimization classes - applied dynamically */
+        .optimization-slow * { transition: none !important; }
+        .optimization-slow .card:hover { transform: none !important; }
+        .optimization-fast .card { transition: transform 0.2s; }
+        .optimization-fast .card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="font-size: 1.5rem; font-weight: bold;">Lightweight Self-Optimizing App</h1>
+                <div style="display: flex; align-items: center;">
+                    <span class="status" id="connectionStatus"></span>
+                    <span id="connectionText">Checking...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="container">
+            <!-- Connection Info -->
+            <div class="card">
+                <h2 class="mb-2">Connection Information</h2>
+                <div class="grid grid-3">
+                    <div>
+                        <strong>Speed:</strong>
+                        <div id="connectionSpeed">Unknown</div>
+                    </div>
+                    <div>
+                        <strong>Optimization:</strong>
+                        <div id="optimizationLevel">Auto</div>
+                    </div>
+                    <div>
+                        <strong>Last Check:</strong>
+                        <div id="lastUpdated">Never</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speed Test Controls -->
+            <div class="card">
+                <h2 class="mb-2">Speed Test</h2>
+                <div class="text-center">
+                    <button class="btn btn-primary" onclick="app.runSpeedTest()">Test Speed</button>
+                    <button class="btn btn-secondary" onclick="app.simulateConnection('slow')">Simulate 3G</button>
+                    <button class="btn btn-secondary" onclick="app.simulateConnection('fast')">Simulate 4G</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Content -->
+            <div class="card" id="dynamicContent">
+                <h2 class="mb-2">Dynamic Features</h2>
+                <div id="featureContent">
+                    <p>Loading features based on connection speed...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightweight JavaScript - no external dependencies -->
+    <script>
+        // Lightweight Self-Optimizing App
+        const app = {
+            // Connection state
+            connectionSpeed: 'Unknown',
+            optimizationLevel: 'Auto',
+            lastUpdated: 'Never',
+            currentLevel: 'unknown',
+            
+            // Speed classification
+            speedConfig: {
+                slow: { 
+                    name: '3G/Slow', 
+                    color: 'status-slow',
+                    text: 'Slow Connection',
+                    features: ['basic', 'text'],
+                    css: {
+                        animations: false,
+                        effects: false,
+                        quality: 0.5
+                    }
+                },
+                medium: { 
+                    name: '3G/Medium', 
+                    color: 'status-medium',
+                    text: 'Medium Connection',
+                    features: ['basic', 'text', 'images'],
+                    css: {
+                        animations: true,
+                        effects: false,
+                        quality: 0.75
+                    }
+                },
+                fast: { 
+                    name: '4G/Fast', 
+                    color: 'status-fast',
+                    text: 'Fast Connection',
+                    features: ['basic', 'text', 'images', 'animations', 'effects'],
+                    css: {
+                        animations: true,
+                        effects: true,
+                        quality: 1.0
+                    }
+                }
+            },
+
+            // Initialize app
+            init() {
+                console.log('Initializing lightweight self-optimizing app...');
+                this.detectConnectionSpeed();
+                this.setupEventListeners();
+            },
+
+            // Detect connection speed (lightweight version)
+            async detectConnectionSpeed() {
+                try {
+                    // Method 1: Navigator Connection API
+                    if (navigator.connection) {
+                        const conn = navigator.connection;
+                        const speed = this.classifySpeed(conn.effectiveType, conn.downlink);
+                        this.updateConnection(speed);
+                        return;
+                    }
+
+                    // Method 2: Simple speed test
+                    await this.performLightweightSpeedTest();
+                } catch (error) {
+                    console.error('Speed detection failed:', error);
+                    this.updateConnection('medium'); // Default fallback
+                }
+            },
+
+            // Classify speed based on connection data
+            classifySpeed(effectiveType, downlink) {
+                if (downlink && downlink > 1.5) return 'fast';
+                if (downlink && downlink > 0.5) return 'medium';
+                
+                switch (effectiveType) {
+                    case '4g': return 'fast';
+                    case '3g': return 'medium';
+                    case '2g':
+                    case 'slow-2g': return 'slow';
+                    default: return 'medium';
+                }
+            },
+
+            // Lightweight speed test
+            async performLightweightSpeedTest() {
+                const startTime = performance.now();
+                const testData = '0'.repeat(1024); // 1KB test
+                const testUrl = `data:text/plain;base64,${btoa(testData)}`;
+                
+                try {
+                    const response = await fetch(testUrl, { cache: 'no-cache' });
+                    if (response.ok) {
+                        const endTime = performance.now();
+                        const duration = endTime - startTime;
+                        
+                        // Simple classification based on duration
+                        if (duration < 100) return this.updateConnection('fast');
+                        if (duration < 500) return this.updateConnection('medium');
+                        return this.updateConnection('slow');
+                    }
+                } catch (error) {
+                    console.warn('Speed test failed:', error);
+                }
+                
+                this.updateConnection('medium');
+            },
+
+            // Update connection information
+            updateConnection(level) {
+                const config = this.speedConfig[level];
+                if (!config) return;
+
+                this.currentLevel = level;
+                this.connectionSpeed = config.name;
+                this.optimizationLevel = config.name;
+                this.lastUpdated = new Date().toLocaleTimeString();
+
+                // Update UI
+                document.getElementById('connectionStatus').className = `status ${config.color}`;
+                document.getElementById('connectionText').textContent = config.text;
+                document.getElementById('connectionSpeed').textContent = config.name;
+                document.getElementById('optimizationLevel').textContent = config.name;
+                document.getElementById('lastUpdated').textContent = this.lastUpdated;
+
+                // Apply optimizations
+                this.applyOptimizations(config);
+                this.loadFeatures(config.features);
+
+                console.log(`Applied ${level} optimizations`);
+            },
+
+            // Apply CSS optimizations dynamically
+            applyOptimizations(config) {
+                const body = document.body;
+                
+                // Remove existing optimization classes
+                body.className = body.className.replace(/optimization-\w+/g, '');
+                body.classList.add(`optimization-${this.currentLevel}`);
+
+                // Apply dynamic CSS
+                this.applyDynamicCSS(config.css);
+            },
+
+            // Apply CSS dynamically without external dependencies
+            applyDynamicCSS(css) {
+                let styleId = 'dynamic-optimization';
+                let style = document.getElementById(styleId);
+                
+                if (!style) {
+                    style = document.createElement('style');
+                    style.id = styleId;
+                    document.head.appendChild(style);
+                }
+
+                let cssRules = '';
+                
+                if (!css.animations) {
+                    cssRules += `
+                        .optimization-slow * { 
+                            animation: none !important; 
+                            transition: none !important; 
+                        }
+                    `;
+                }
+                
+                if (!css.effects) {
+                    cssRules += `
+                        .optimization-slow .card { 
+                            box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important; 
+                        }
+                    `;
+                }
+                
+                if (css.quality < 1.0) {
+                    cssRules += `
+                        .optimization-slow img { 
+                            opacity: ${css.quality}; 
+                            filter: blur(${(1 - css.quality) * 2}px); 
+                        }
+                    `;
+                }
+
+                style.textContent = cssRules;
+            },
+
+            // Load features based on connection speed
+            loadFeatures(features) {
+                const content = document.getElementById('featureContent');
+                let html = '';
+
+                if (features.includes('basic')) {
+                    html += '<p>✅ Basic functionality loaded</p>';
+                }
+                
+                if (features.includes('text')) {
+                    html += '<p>✅ Text content optimized</p>';
+                }
+                
+                if (features.includes('images')) {
+                    html += '<p>✅ Image loading enabled</p>';
+                }
+                
+                if (features.includes('animations')) {
+                    html += '<p>✅ Animations enabled</p>';
+                }
+                
+                if (features.includes('effects')) {
+                    html += '<p>✅ Visual effects enabled</p>';
+                }
+
+                content.innerHTML = html;
+            },
+
+            // Simulate connection for testing
+            simulateConnection(level) {
+                console.log(`Simulating ${level} connection...`);
+                this.updateConnection(level);
+            },
+
+            // Run speed test manually
+            runSpeedTest() {
+                document.getElementById('connectionText').textContent = 'Testing...';
+                this.detectConnectionSpeed();
+            },
+
+            // Setup event listeners
+            setupEventListeners() {
+                // Monitor connection changes
+                if (navigator.connection) {
+                    navigator.connection.addEventListener('change', () => {
+                        this.detectConnectionSpeed();
+                    });
+                }
+
+                // Monitor online/offline
+                window.addEventListener('online', () => {
+                    this.detectConnectionSpeed();
+                });
+
+                window.addEventListener('offline', () => {
+                    this.updateConnection('slow');
+                });
+            }
+        };
+
+        // Initialize app when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => app.init());
+        } else {
+            app.init();
+        }
+    </script>
+</body>
+</html>

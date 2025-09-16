@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS-in-JS Self-Optimizing App</title>
+    <!-- Only critical CSS inline - everything else loaded dynamically -->
+    <style>
+        /* Critical above-the-fold CSS only */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; 
+            line-height: 1.5; 
+            color: #333; 
+            background: #f8f9fa;
+        }
+        .app { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .loading { text-align: center; padding: 2rem; color: #666; }
+    </style>
+</head>
+<body>
+    <div id="app" class="app">
+        <div class="loading">Loading self-optimizing app...</div>
+    </div>
+
+    <script>
+        // CSS-in-JS Self-Optimizing App
+        class LightweightApp {
+            constructor() {
+                this.connectionLevel = 'unknown';
+                this.stylesLoaded = false;
+                this.init();
+            }
+
+            // Initialize the app
+            async init() {
+                console.log('Initializing CSS-in-JS self-optimizing app...');
+                
+                // Detect connection speed first
+                await this.detectConnectionSpeed();
+                
+                // Load appropriate styles based on connection
+                this.loadStyles();
+                
+                // Render the app
+                this.render();
+                
+                // Setup event listeners
+                this.setupEventListeners();
+            }
+
+            // Detect connection speed
+            async detectConnectionSpeed() {
+                try {
+                    // Method 1: Navigator Connection API
+                    if (navigator.connection) {
+                        const conn = navigator.connection;
+                        this.connectionLevel = this.classifyConnection(conn.effectiveType, conn.downlink);
+                        return;
+                    }
+
+                    // Method 2: Lightweight speed test
+                    await this.performSpeedTest();
+                } catch (error) {
+                    console.error('Speed detection failed:', error);
+                    this.connectionLevel = 'medium'; // Safe fallback
+                }
+            }
+
+            // Classify connection type
+            classifyConnection(effectiveType, downlink) {
+                if (downlink && downlink > 1.5) return 'fast';
+                if (downlink && downlink > 0.5) return 'medium';
+                
+                switch (effectiveType) {
+                    case '4g': return 'fast';
+                    case '3g': return 'medium';
+                    case '2g':
+                    case 'slow-2g': return 'slow';
+                    default: return 'medium';
+                }
+            }
+
+            // Perform lightweight speed test
+            async performSpeedTest() {
+                const startTime = performance.now();
+                const testData = '0'.repeat(1024); // 1KB test
+                const testUrl = `data:text/plain;base64,${btoa(testData)}`;
+                
+                try {
+                    const response = await fetch(testUrl, { cache: 'no-cache' });
+                    if (response.ok) {
+                        const duration = performance.now() - startTime;
+                        this.connectionLevel = duration < 100 ? 'fast' : duration < 500 ? 'medium' : 'slow';
+                    }
+                } catch (error) {
+                    this.connectionLevel = 'medium';
+                }
+            }
+
+            // Load styles dynamically based on connection speed
+            loadStyles() {
+                const styleId = 'dynamic-styles';
+                let styleElement = document.getElementById(styleId);
+                
+                if (!styleElement) {
+                    styleElement = document.createElement('style');
+                    styleElement.id = styleId;
+                    document.head.appendChild(styleElement);
+                }
+
+                // Generate CSS based on connection level
+                const css = this.generateCSS();
+                styleElement.textContent = css;
+                this.stylesLoaded = true;
+            }
+
+            // Generate CSS dynamically
+            generateCSS() {
+                const baseCSS = `
+                    .header { 
+                        background: white; 
+                        padding: 1rem; 
+                        margin-bottom: 1rem; 
+                        border-radius: 8px;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    }
+                    .card { 
+                        background: white; 
+                        padding: 1.5rem; 
+                        border-radius: 8px; 
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                        margin-bottom: 1rem;
+                    }
+                    .status { 
+                        display: inline-block; 
+                        width: 12px; 
+                        height: 12px; 
+                        border-radius: 50%; 
+                        margin-right: 8px;
+                    }
+                    .grid { display: grid; gap: 1rem; }
+                    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+                    .btn { 
+                        padding: 0.5rem 1rem; 
+                        border: none; 
+                        border-radius: 4px; 
+                        cursor: pointer; 
+                        font-size: 0.9rem;
+                        margin: 0.25rem;
+                    }
+                    .btn-primary { background: #007bff; color: white; }
+                    .btn-secondary { background: #6c757d; color: white; }
+                    .text-center { text-align: center; }
+                    .mb-1 { margin-bottom: 0.5rem; }
+                    .mb-2 { margin-bottom: 1rem; }
+                `;
+
+                // Connection-specific CSS
+                const connectionCSS = {
+                    slow: `
+                        .status-slow { background: #dc3545; }
+                        .optimization-slow * { 
+                            transition: none !important; 
+                            animation: none !important; 
+                        }
+                        .optimization-slow .card:hover { 
+                            transform: none !important; 
+                        }
+                        .optimization-slow img { 
+                            opacity: 0.7; 
+                            filter: blur(1px); 
+                        }
+                    `,
+                    medium: `
+                        .status-medium { background: #ffc107; }
+                        .optimization-medium .card { 
+                            transition: transform 0.2s ease; 
+                        }
+                        .optimization-medium .card:hover { 
+                            transform: translateY(-1px); 
+                        }
+                        .optimization-medium img { 
+                            opacity: 0.85; 
+                        }
+                    `,
+                    fast: `
+                        .status-fast { background: #28a745; }
+                        .optimization-fast .card { 
+                            transition: all 0.3s ease; 
+                        }
+                        .optimization-fast .card:hover { 
+                            transform: translateY(-2px); 
+                            box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+                        }
+                        .optimization-fast img { 
+                            opacity: 1; 
+                        }
+                        .optimization-fast .btn:hover { 
+                            transform: scale(1.05); 
+                        }
+                    `
+                };
+
+                return baseCSS + (connectionCSS[this.connectionLevel] || connectionCSS.medium);
+            }
+
+            // Render the app
+            render() {
+                const app = document.getElementById('app');
+                app.className = `app optimization-${this.connectionLevel}`;
+                
+                app.innerHTML = `
+                    <div class="header">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h1 style="font-size: 1.5rem; font-weight: bold;">CSS-in-JS Self-Optimizing App</h1>
+                            <div style="display: flex; align-items: center;">
+                                <span class="status status-${this.connectionLevel}"></span>
+                                <span id="connectionText">${this.getConnectionText()}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="mb-2">Connection Information</h2>
+                        <div class="grid grid-3">
+                            <div>
+                                <strong>Speed:</strong>
+                                <div id="connectionSpeed">${this.getConnectionName()}</div>
+                            </div>
+                            <div>
+                                <strong>Optimization:</strong>
+                                <div id="optimizationLevel">${this.getConnectionName()}</div>
+                            </div>
+                            <div>
+                                <strong>Last Check:</strong>
+                                <div id="lastUpdated">${new Date().toLocaleTimeString()}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="mb-2">Speed Test Controls</h2>
+                        <div class="text-center">
+                            <button class="btn btn-primary" onclick="app.runSpeedTest()">Test Speed</button>
+                            <button class="btn btn-secondary" onclick="app.simulateConnection('slow')">Simulate 3G</button>
+                            <button class="btn btn-secondary" onclick="app.simulateConnection('medium')">Simulate 3G+</button>
+                            <button class="btn btn-secondary" onclick="app.simulateConnection('fast')">Simulate 4G</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="mb-2">Dynamic Features</h2>
+                        <div id="featureContent">
+                            ${this.getFeatureContent()}
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="mb-2">Performance Info</h2>
+                        <div class="grid grid-3">
+                            <div>
+                                <strong>CSS Size:</strong>
+                                <div>${this.getCSSSize()} bytes</div>
+                            </div>
+                            <div>
+                                <strong>JS Size:</strong>
+                                <div>${this.getJSSize()} bytes</div>
+                            </div>
+                            <div>
+                                <strong>Total Size:</strong>
+                                <div>${this.getTotalSize()} bytes</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Get connection text
+            getConnectionText() {
+                const texts = {
+                    slow: '3G/Slow Connection',
+                    medium: '3G+/Medium Connection',
+                    fast: '4G/Fast Connection'
+                };
+                return texts[this.connectionLevel] || 'Unknown Connection';
+            }
+
+            // Get connection name
+            getConnectionName() {
+                const names = {
+                    slow: '3G/Slow',
+                    medium: '3G+/Medium',
+                    fast: '4G/Fast'
+                };
+                return names[this.connectionLevel] || 'Unknown';
+            }
+
+            // Get feature content based on connection
+            getFeatureContent() {
+                const features = {
+                    slow: ['Basic functionality', 'Text content', 'Minimal styling'],
+                    medium: ['Basic functionality', 'Text content', 'Images', 'Basic animations'],
+                    fast: ['Basic functionality', 'Text content', 'Images', 'Full animations', 'Visual effects', 'Hover effects']
+                };
+
+                const currentFeatures = features[this.connectionLevel] || features.medium;
+                return currentFeatures.map(feature => `<p>✅ ${feature}</p>`).join('');
+            }
+
+            // Get CSS size
+            getCSSSize() {
+                const styleElement = document.getElementById('dynamic-styles');
+                return styleElement ? styleElement.textContent.length : 0;
+            }
+
+            // Get JS size
+            getJSSize() {
+                return this.constructor.toString().length;
+            }
+
+            // Get total size
+            getTotalSize() {
+                return this.getCSSSize() + this.getJSSize();
+            }
+
+            // Simulate connection
+            simulateConnection(level) {
+                console.log(`Simulating ${level} connection...`);
+                this.connectionLevel = level;
+                this.loadStyles();
+                this.render();
+            }
+
+            // Run speed test
+            async runSpeedTest() {
+                document.getElementById('connectionText').textContent = 'Testing...';
+                await this.detectConnectionSpeed();
+                this.loadStyles();
+                this.render();
+            }
+
+            // Setup event listeners
+            setupEventListeners() {
+                // Monitor connection changes
+                if (navigator.connection) {
+                    navigator.connection.addEventListener('change', () => {
+                        this.detectConnectionSpeed().then(() => {
+                            this.loadStyles();
+                            this.render();
+                        });
+                    });
+                }
+
+                // Monitor online/offline
+                window.addEventListener('online', () => {
+                    this.detectConnectionSpeed().then(() => {
+                        this.loadStyles();
+                        this.render();
+                    });
+                });
+
+                window.addEventListener('offline', () => {
+                    this.connectionLevel = 'slow';
+                    this.loadStyles();
+                    this.render();
+                });
+            }
+        }
+
+        // Initialize the app
+        const app = new LightweightApp();
+    </script>
+</body>
+</html>

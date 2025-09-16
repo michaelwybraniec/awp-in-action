@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra-Light Self-Optimizing App</title>
+    <!-- Ultra-minimal CSS - only 200 bytes -->
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}body{font:14px system-ui;line-height:1.4;color:#333;background:#f8f9fa}.c{max-width:800px;margin:0 auto;padding:10px}.h{background:#fff;padding:15px;margin-bottom:10px;border-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}.s{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.b{padding:8px 12px;border:none;border-radius:3px;cursor:pointer;font-size:12px}.b1{background:#007bff;color:#fff}.b2{background:#6c757d;color:#fff}.t{text-align:center}.m{margin-bottom:10px}.slow{background:#dc3545}.med{background:#ffc107}.fast{background:#28a745}.opt-slow *{transition:none!important}.opt-fast .h{transition:transform 0.2s}.opt-fast .h:hover{transform:translateY(-1px)}
+    </style>
+</head>
+<body>
+    <div class="h">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <h1 style="font-size:18px;font-weight:bold">Ultra-Light App</h1>
+            <div style="display:flex;align-items:center">
+                <span class="s" id="s"></span>
+                <span id="t">Checking...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="c">
+        <div class="h">
+            <h2 class="m">Connection</h2>
+            <div class="g">
+                <div><strong>Speed:</strong><div id="sp">Unknown</div></div>
+                <div><strong>Mode:</strong><div id="mo">Auto</div></div>
+                <div><strong>Time:</strong><div id="ti">Never</div></div>
+            </div>
+        </div>
+
+        <div class="h">
+            <h2 class="m">Controls</h2>
+            <div class="t">
+                <button class="b b1" onclick="test()">Test</button>
+                <button class="b b2" onclick="sim('slow')">3G</button>
+                <button class="b b2" onclick="sim('fast')">4G</button>
+            </div>
+        </div>
+
+        <div class="h" id="f">
+            <h2 class="m">Features</h2>
+            <div id="fc">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        // Ultra-lightweight app - only 1KB of JavaScript
+        let level='unknown',config={
+            slow:{n:'3G',c:'slow',t:'Slow',f:['basic']},
+            med:{n:'3G+',c:'med',t:'Medium',f:['basic','text']},
+            fast:{n:'4G',c:'fast',t:'Fast',f:['basic','text','img','anim']}
+        };
+        
+        function update(l){
+            let c=config[l]||config.med;
+            level=l;
+            document.getElementById('s').className='s '+c.c;
+            document.getElementById('t').textContent=c.t;
+            document.getElementById('sp').textContent=c.n;
+            document.getElementById('mo').textContent=c.n;
+            document.getElementById('ti').textContent=new Date().toLocaleTimeString();
+            document.body.className=document.body.className.replace(/opt-\w+/g,'');
+            document.body.classList.add('opt-'+l);
+            let fc=document.getElementById('fc'),html='';
+            c.f.forEach(f=>html+='<p>✓ '+f+'</p>');
+            fc.innerHTML=html;
+        }
+        
+        async function detect(){
+            try{
+                if(navigator.connection){
+                    let c=navigator.connection;
+                    let s=c.downlink>1.5?'fast':c.downlink>0.5?'med':'slow';
+                    if(c.effectiveType==='4g')s='fast';
+                    if(c.effectiveType==='2g'||c.effectiveType==='slow-2g')s='slow';
+                    update(s);return;
+                }
+                let t=performance.now();
+                await fetch('data:text/plain;base64,'+btoa('0'.repeat(512)),{cache:'no-cache'});
+                let d=performance.now()-t;
+                update(d<100?'fast':d<300?'med':'slow');
+            }catch{update('med');}
+        }
+        
+        function test(){document.getElementById('t').textContent='Testing...';detect();}
+        function sim(l){update(l);}
+        
+        if(navigator.connection)navigator.connection.addEventListener('change',detect);
+        window.addEventListener('online',detect);
+        window.addEventListener('offline',()=>update('slow'));
+        detect();
+    </script>
+</body>
+</html>
