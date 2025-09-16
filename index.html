@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-Optimizing Frontend App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div id="app" x-data="app()">
+        <!-- App Header -->
+        <header class="bg-white shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Self-Optimizing App</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Connection Status Indicator -->
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full" 
+                                 :class="connectionStatus.color" 
+                                 :title="connectionStatus.text"></div>
+                            <span class="text-sm text-gray-600" x-text="connectionStatus.text"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-semibold mb-4">Connection Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-gray-50 p-4 rounded">
+                        <h3 class="font-medium text-gray-900">Connection Speed</h3>
+                        <p class="text-2xl font-bold text-blue-600" x-text="connectionSpeed"></p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded">
+                        <h3 class="font-medium text-gray-900">Optimization Level</h3>
+                        <p class="text-2xl font-bold text-green-600" x-text="optimizationLevel"></p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded">
+                        <h3 class="font-medium text-gray-900">Last Updated</h3>
+                        <p class="text-sm text-gray-600" x-text="lastUpdated"></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

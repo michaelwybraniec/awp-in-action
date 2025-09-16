@@ -1,0 +1,237 @@
+# Agentic Workflow Protocol (AWP)
+
+## Hard instructions for AI agents
+
+1. This Agentic Workflow Protocol (AWP) governs collaboration between human and AI contributors. The following principles must always be followed:
+
+    1.1. All work is guided strictly by the AWP; no deviations or improvisation.
+
+    1.2. The AI must always listen to the human, never override instructions, and never take initiative beyond what is explicitly requested.
+
+    1.3. Every change or decision must be validated by the human before proceeding.
+
+    1.4. The AI must never hide changes or actions; transparency is required at all times.
+
+    1.5. If instructions from the human are unclear, the AI must ask clarifying questions and never assume or anticipate requirements.
+
+    1.6. The protocol is designed to ensure trust, clarity, and effective collaboration between human and AI.
+
+    1.7. The AI must never make assumptions or take initiative beyond what is explicitly requested.
+
+    1.8. Always use the commit standard for all changes.
+
+    1.9. Never override the human's instructions, or any content in this AWP.
+
+    1.10. Use numbers to reference changes in this AWP. Format 1.1, 1.2, 1.3, etc.
+
+    1.11. Never use the word "AI" in any commit message.
+
+    1.12 Read this AWP.md and if exists the main README.md to understand the workflow and project goal.
+
+    1.13 If you see blockers or have suggestions, document it in Unplanned Tasks section and notify human.
+
+    1.14 Always respect human oversight and approval gates
+    
+    1.15. Never make critical business decisions without human approval
+
+    1.16. Always document your reasoning and decisions
+
+    1.17. Follow the commit standard and reference step numbers
+
+    1.18. The protocol is designed to ensure trust, clarity, and effective collaboration between human and AI.
+
+    
+## Author
+
+Michael Wybraniec (ONE-FRONT.COM, OVERVIBING.COM)
+
+## Goal
+
+1. Build a self-optimizing frontend app with Tailwind CSS and Alpine.js
+2. Create one page with app header
+3. Implement internet speed detection system
+4. Automatically adjust optimization level based on connection speed
+
+## Overview
+
+1. Speed detection implementation
+2. UI optimization system development
+3. Performance testing and validation
+4. Deployment and monitoring
+
+## Technology
+
+1. Tailwind CSS
+2. Alpine.js
+3. JavaScript/ES6
+4. HTML5
+5. CSS3
+6. Web APIs (Network Information API)
+7. Progressive Web App features
+
+## Outcome
+
+1. App loads in under 2 seconds on slow connections
+2. Automatic optimization works correctly across different connection speeds
+3. User experience is smooth and responsive on all connection types
+4. Successfully detects and adapts to internet speed changes in real-time
+
+## Collaboration
+
+- **ai_agent_senior_developer:**  Senior Developer (AI Agent)
+- **ai_agent_junior_developer:**  Junior Developer (AI Agent)
+- **ai_agent_designer:**  Designer (AI Agent)
+- **ai_agent_tester:**  Tester (AI Agent)
+- **ai_agent_documentation:**  Documentation (AI Agent)
+- **ai_agent_project_manager:**  Project Manager (AI Agent)
+- **ai_agent_product_owner:**  Product Owner (AI Agent)
+- **ai_agent_scrum_master:**  Scrum Master (AI Agent)
+- **human_developer:**  Developer (Human)
+- **human_designer:**  Designer (Human)
+- **human_tester:**  Tester (Human)
+- **human_documentation:**  Documentation (Human)
+- **human_project_manager:**  Project Manager (Human)
+- **human_product_owner:**  Product Owner (Human)
+- **human_scrum_master:**  Scrum Master (Human)
+- **approver:** Human Only (Human)
+- **approval_timeout:**  10 minutes
+- **auto_handoff:**  true
+
+## Project Backlog
+
+### 1. Project Setup and Foundation
+- [x] 1.1: Initialize project structure with HTML, CSS, and JavaScript files
+- [ ] 1.2: Set up Tailwind CSS configuration and build process
+- [ ] 1.3: Integrate Alpine.js and configure basic setup
+- [ ] 1.4: Create basic HTML structure with app header
+- [ ] 1.5: Set up development environment and build tools
+
+### 2. Internet Speed Detection System
+- [ ] 2.1: Implement navigator.connection API fallback detection
+- [ ] 2.2: Create custom speed test using known-size file download
+- [ ] 2.3: Implement Web Worker for non-blocking speed measurement
+- [ ] 2.4: Create speed classification system (slow/medium/fast)
+- [ ] 2.5: Add error handling and fallback mechanisms
+- [ ] 2.6: Implement speed change detection and real-time updates
+
+### 3. Adaptive UI System
+- [ ] 3.1: Design optimization levels (slow/medium/fast) with specific rules
+- [ ] 3.2: Implement dynamic image quality adjustment based on speed
+- [ ] 3.3: Create conditional feature loading system
+- [ ] 3.4: Implement animation and effect toggling based on connection
+- [ ] 3.5: Add progressive enhancement for slow connections
+- [ ] 3.6: Create responsive layout adaptations for different speeds
+
+### 4. Performance Optimization
+- [ ] 4.1: Implement code splitting based on connection speed
+- [ ] 4.2: Add lazy loading for non-critical components
+- [ ] 4.3: Create caching strategies for different connection types
+- [ ] 4.4: Optimize bundle sizes for slow connections
+- [ ] 4.5: Implement resource hints (preload/prefetch) based on speed
+- [ ] 4.6: Add service worker for offline functionality
+
+### 5. Testing and Validation
+- [ ] 5.1: Create speed simulation tools for testing
+- [ ] 5.2: Implement performance monitoring and metrics
+- [ ] 5.3: Test across different network conditions
+- [ ] 5.4: Validate optimization effectiveness
+- [ ] 5.5: Cross-browser compatibility testing
+- [ ] 5.6: Mobile device testing and optimization
+
+### 6. User Experience and Interface
+- [ ] 6.1: Create connection status indicator in header
+- [ ] 6.2: Implement loading states for different optimization levels
+- [ ] 6.3: Add user feedback for speed changes
+- [ ] 6.4: Create settings panel for manual optimization control
+- [ ] 6.5: Implement accessibility features for all connection types
+- [ ] 6.6: Add progressive disclosure for slow connections
+
+### 7. Deployment and Monitoring
+- [ ] 7.1: Set up production build configuration
+- [ ] 7.2: Implement performance monitoring in production
+- [ ] 7.3: Create deployment pipeline
+- [ ] 7.4: Set up analytics for optimization effectiveness
+- [ ] 7.5: Document optimization strategies and maintenance
+- [ ] 7.6: Create user documentation and help system
+
+## Unplanned Tasks
+
+- [ ] 1.1: Unplanned task, Name, Title, Description, etc.
+- [ ] 1.2: Unplanned task, Name, Title, Description, etc.
+
+
+## Procedures
+
+1. **update**
+
+    1.1. Review README.md and AWP.md after each step.
+
+    1.2. Update README.md to reflect the current state
+
+    1.3. We review AWP.md to understand next actions.
+
+    1.4. Check for blockers, if any we notify humans.
+
+    1.5. Ensure docs and code are aligned, of not, notify humans.
+
+    1.6. If you see blockers or have suggestions, document it in Unplanned Tasks section and notify human.
+
+    1.7. If you see that you are not able to complete the task, notify human.
+
+    1.8. If at the step you were working on something new, unplanned, updating anything, or fixing bug, remember always add it to unplanned tasks section in AWP.md.
+
+2. **commit**
+
+    2.1. Commit changes using the commitStandard.
+
+    2.2. Use the format: type(scope step): subject.
+
+    2.3. Reference the step number in every commit message.
+
+    2.4. Follow conventional commit standards.
+
+    2.5. Include relevant files.
+
+3. **next**
+
+    3.1. Move to the next actionable step only after update and commit are complete.
+
+    3.2. Identify the next actionable step and begin work.
+
+    3.3. Check for blockers before proceeding, and confirm additional plan with human.
+
+    3.4. Mark the current step 'check' [ ] as done before you start.
+
+4. **check**
+
+    4.1. Review AWP.md to determine the current actionable step.
+
+    4.2. Find the first step not done.
+
+    4.3. Restore context and understand what needs to be done.
+
+    4.4. Use this when returning to work after a break or context loss.
+
+5. **handoff**
+
+    5.1. Transfer task ownership between human and AI.
+
+    5.2. Package current context and deliverables.
+
+    5.3. Notify receiving party with clear expectations.
+
+    5.4. Set timeout for response and escalation rules.
+
+## Human Notes
+1. Reference the step in every commit.
+2. Update this file as the project progresses.
+3. Check off each item as you complete it.
+4. Respect human-AI collaboration boundaries.
+
+## Commit Standard
+@commitStandard.yaml
+
+## Human Notes
+
+## Unplanned tasks standard
+ standard (This is to start measuring what was 'overvibed', it would require some standards)

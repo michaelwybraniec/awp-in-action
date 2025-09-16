@@ -1,0 +1,45 @@
+/* Custom styles for the self-optimizing frontend app */
+
+/* Connection status indicator animations */
+.connection-indicator {
+    transition: all 0.3s ease;
+}
+
+/* Loading states */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Optimization level specific styles */
+.optimization-slow {
+    /* Reduced animations and effects for slow connections */
+    animation-duration: 0.1s !important;
+}
+
+.optimization-medium {
+    /* Moderate animations for medium connections */
+    animation-duration: 0.3s !important;
+}
+
+.optimization-fast {
+    /* Full animations for fast connections */
+    animation-duration: 0.5s !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .mobile-optimized {
+        font-size: 14px;
+        padding: 8px;
+    }
+}
+
+/* Performance optimizations */
+.will-change-transform {
+    will-change: transform;
+}
+
+.will-change-opacity {
+    will-change: opacity;
+}
