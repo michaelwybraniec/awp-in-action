@@ -17,39 +17,34 @@
             font-size: 16px;
         }
         
-        /* Layout */
+        /* Full Page Layout */
         .app { 
-            min-height: 100vh; 
+            height: 100vh; 
             display: flex; 
             flex-direction: column; 
+            overflow: hidden;
         }
         .header { 
             background: white; 
             border-bottom: 1px solid #e5e7eb;
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
+            flex-shrink: 0;
             z-index: 50;
         }
         .main { 
             flex: 1; 
-            margin-top: 70px; /* Account for fixed header height */
-            margin-bottom: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
         }
         .footer { 
             background: #1f2937; 
             color: white; 
             padding: 2rem 0;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            flex-shrink: 0;
             z-index: 40;
         }
         .main-content {
-            padding-bottom: 200px; /* Account for fixed footer height */
+            padding: 2rem 1rem;
         }
         
         /* Header Styles */
@@ -277,6 +272,12 @@
         
         /* Responsive */
         @media (max-width: 768px) {
+            .app { 
+                height: 100vh; 
+                display: flex; 
+                flex-direction: column; 
+                overflow: hidden;
+            }
             .header-content { 
                 flex-direction: column; 
                 height: auto; 
@@ -284,25 +285,20 @@
                 gap: 1rem; 
             }
             .header { 
-                position: fixed; 
-                top: 0; 
-                left: 0; 
-                right: 0; 
+                flex-shrink: 0;
             }
             .main { 
-                margin-top: 120px; /* Increased for mobile header height */
+                flex: 1; 
+                overflow-y: auto;
+                overflow-x: hidden;
             }
             .nav { display: none; }
             .main-content { 
                 padding: 1rem; 
-                padding-bottom: 250px; /* Increased for mobile footer */
             }
             .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
             .footer { 
-                position: fixed; 
-                bottom: 0; 
-                left: 0; 
-                right: 0; 
+                flex-shrink: 0;
             }
         }
     </style>
