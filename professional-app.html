@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-Optimizing App - Professional</title>
+    
+    <!-- Critical CSS for immediate 3G loading -->
+    <style>
+        /* Critical CSS - loads immediately for 3G */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.6; 
+            color: #1f2937; 
+            background: #f9fafb;
+            font-size: 16px;
+        }
+        
+        /* Layout */
+        .app { min-height: 100vh; display: flex; flex-direction: column; }
+        .header { 
+            background: white; 
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .main { flex: 1; }
+        .footer { 
+            background: #1f2937; 
+            color: white; 
+            padding: 2rem 0;
+            margin-top: auto;
+        }
+        
+        /* Header Styles */
+        .header-content { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem;
+        }
+        .logo-icon { 
+            width: 40px; 
+            height: 40px; 
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .logo-text h1 { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #1f2937;
+            margin: 0;
+        }
+        .logo-text p { 
+            font-size: 14px; 
+            color: #6b7280; 
+            margin: 0;
+        }
+        
+        /* Navigation */
+        .nav { display: flex; gap: 2rem; }
+        .nav a { 
+            color: #6b7280; 
+            text-decoration: none; 
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav a:hover { color: #3b82f6; }
+        
+        /* Status Indicator */
+        .status { 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem;
+            background: #f3f4f6;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        .status-dot { 
+            width: 8px; 
+            height: 8px; 
+            border-radius: 50%;
+        }
+        .status-slow { background: #ef4444; }
+        .status-medium { background: #f59e0b; }
+        .status-fast { background: #10b981; }
+        .status-unknown { background: #6b7280; }
+        
+        /* Main Content */
+        .main-content { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 2rem 1rem;
+        }
+        
+        /* Cards */
+        .card { 
+            background: white; 
+            border-radius: 12px; 
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+        .card-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .card-title { 
+            font-size: 20px; 
+            font-weight: 600; 
+            color: #1f2937;
+        }
+        
+        /* Grid */
+        .grid { display: grid; gap: 1rem; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        
+        /* Buttons */
+        .btn { 
+            padding: 0.75rem 1.5rem; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn-primary { 
+            background: #3b82f6; 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            background: #2563eb; 
+            transform: translateY(-1px);
+        }
+        .btn-secondary { 
+            background: #6b7280; 
+            color: white; 
+        }
+        .btn-secondary:hover { 
+            background: #4b5563; 
+        }
+        .btn-outline { 
+            background: transparent; 
+            color: #3b82f6; 
+            border: 1px solid #3b82f6;
+        }
+        .btn-outline:hover { 
+            background: #3b82f6; 
+            color: white; 
+        }
+        
+        /* Feature Cards */
+        .feature-card { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover { 
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .feature-icon { 
+            font-size: 2.5rem; 
+            margin-bottom: 1rem;
+        }
+        .feature-title { 
+            font-size: 1.25rem; 
+            font-weight: 600; 
+            margin-bottom: 0.5rem;
+        }
+        .feature-desc { 
+            font-size: 0.9rem; 
+            opacity: 0.9;
+        }
+        
+        /* Stats */
+        .stat { text-align: center; }
+        .stat-value { 
+            font-size: 2rem; 
+            font-weight: 700; 
+            color: #3b82f6;
+        }
+        .stat-label { 
+            font-size: 0.9rem; 
+            color: #6b7280; 
+            margin-top: 0.25rem;
+        }
+        
+        /* Footer */
+        .footer-content { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        .footer-section h3 { 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+            margin-bottom: 1rem;
+        }
+        .footer-section p, .footer-section a { 
+            color: #d1d5db; 
+            text-decoration: none;
+            line-height: 1.6;
+        }
+        .footer-section a:hover { 
+            color: white; 
+        }
+        .footer-bottom { 
+            border-top: 1px solid #374151; 
+            margin-top: 2rem; 
+            padding-top: 1rem; 
+            text-align: center;
+            color: #9ca3af;
+        }
+        
+        /* 3G optimizations */
+        .optimization-slow * { transition: none !important; }
+        .optimization-slow .feature-card:hover { transform: none !important; }
+        .optimization-slow .btn:hover { transform: none !important; }
+        
+        /* Fast mode enhancements */
+        .optimization-fast .card { 
+            transition: all 0.3s ease; 
+        }
+        .optimization-fast .card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; height: auto; padding: 1rem; gap: 1rem; }
+            .nav { display: none; }
+            .main-content { padding: 1rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="optimization-medium">
+    <div id="app" x-data="app()">
+        <!-- Professional Header -->
+        <header class="header">
+            <div class="header-content">
+                <!-- Logo and Brand -->
+                <div class="logo">
+                    <div class="logo-icon">SA</div>
+                    <div class="logo-text">
+                        <h1>Self-Optimizing App</h1>
+                        <p>Adaptive Performance Technology</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="nav">
+                    <a href="#features">Features</a>
+                    <a href="#performance">Performance</a>
+                    <a href="#about">About</a>
+                </nav>
+                
+                <!-- Status and Controls -->
+                <div class="flex items-center gap-4">
+                    <div class="status">
+                        <div class="status-dot" 
+                             :class="{
+                                 'status-slow': connectionLevel === 'slow',
+                                 'status-medium': connectionLevel === 'medium',
+                                 'status-fast': connectionLevel === 'fast',
+                                 'status-unknown': connectionLevel === 'unknown'
+                             }"></div>
+                        <span x-text="connectionStatus.text"></span>
+                    </div>
+                    
+                    <button @click="toggleLightweightMode()" 
+                            class="btn btn-outline"
+                            x-text="lightweightMode ? 'Lightweight Mode' : 'Standard Mode'">
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="main-content">
+                <!-- Hero Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Connection Information</h2>
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="stat">
+                            <div class="stat-value" x-text="connectionSpeed"></div>
+                            <div class="stat-label">Connection Speed</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" x-text="optimizationLevel"></div>
+                            <div class="stat-label">Optimization Level</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" x-text="lastUpdated"></div>
+                            <div class="stat-label">Last Updated</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Speed Test & Controls</h2>
+                    </div>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button @click="runSpeedTest()" class="btn btn-primary">Test Speed</button>
+                        <button @click="simulateConnection('slow')" class="btn btn-secondary">Simulate 3G</button>
+                        <button @click="simulateConnection('fast')" class="btn btn-secondary">Simulate 4G</button>
+                        <button @click="toggleCSS()" class="btn btn-outline">Toggle CSS Mode</button>
+                    </div>
+                </div>
+
+                <!-- Features Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Features & Capabilities</h2>
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="feature-card">
+                            <div class="feature-icon">⚡</div>
+                            <div class="feature-title">3G Optimization</div>
+                            <div class="feature-desc">Instant loading with minimal CSS for slow connections</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🎨</div>
+                            <div class="feature-title">Beautiful UI</div>
+                            <div class="feature-desc">Rich Tailwind CSS experience for fast connections</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🔄</div>
+                            <div class="feature-title">Auto Adaptation</div>
+                            <div class="feature-desc">Automatically switches based on connection speed</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Performance Metrics</h2>
+                    </div>
+                    <div class="grid grid-4">
+                        <div class="stat">
+                            <div class="stat-value" id="loadTime">-</div>
+                            <div class="stat-label">Load Time</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="cssSize">2KB</div>
+                            <div class="stat-label">CSS Size</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="features">Basic</div>
+                            <div class="stat-label">Features</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="bandwidth">Minimal</div>
+                            <div class="stat-label">Bandwidth</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Content -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Current Status</h2>
+                    </div>
+                    <div id="statusContent">
+                        <p>✅ Page loaded with critical CSS</p>
+                        <p>⏳ Detecting connection speed...</p>
+                        <p>⏳ Loading appropriate CSS...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Professional Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Self-Optimizing App</h3>
+                    <p>An intelligent web application that automatically adapts its performance and user interface based on your internet connection speed.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <p><a href="#3g-optimization">3G Optimization</a></p>
+                    <p><a href="#css-switching">Dynamic CSS Switching</a></p>
+                    <p><a href="#speed-detection">Real-time Speed Detection</a></p>
+                    <p><a href="#progressive-enhancement">Progressive Enhancement</a></p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Technology</h3>
+                    <p><a href="#alpinejs">Alpine.js</a></p>
+                    <p><a href="#tailwind">Tailwind CSS</a></p>
+                    <p><a href="#web-workers">Web Workers</a></p>
+                    <p><a href="#connection-api">Network Information API</a></p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Performance</h3>
+                    <p><a href="#load-times">Load Times</a></p>
+                    <p><a href="#bandwidth">Bandwidth Usage</a></p>
+                    <p><a href="#optimization">Optimization Levels</a></p>
+                    <p><a href="#testing">Speed Testing</a></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Self-Optimizing App. Built with adaptive performance technology.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Professional Self-Optimizing App
+        function app() {
+            return {
+                // Connection state
+                connectionSpeed: 'Detecting...',
+                optimizationLevel: 'Loading...',
+                connectionLevel: 'unknown',
+                connectionStatus: { text: 'Checking...' },
+                lastUpdated: 'Just loaded',
+                speedTestRunning: false,
+                lightweightMode: false,
+                tailwindLoaded: false,
+                
+                // Speed configuration
+                speedConfig: {
+                    slow: { 
+                        name: '3G/Slow', 
+                        text: 'Slow 3G',
+                        css: 'minimal'
+                    },
+                    medium: { 
+                        name: '3G/Medium', 
+                        text: 'Standard 3G',
+                        css: 'minimal'
+                    },
+                    fast: { 
+                        name: '4G/Fast', 
+                        text: 'Fast 4G',
+                        css: 'tailwind'
+                    }
+                },
+
+                // Initialize app
+                init() {
+                    console.log('Initializing professional self-optimizing app...');
+                    
+                    // Measure load time
+                    this.measureLoadTime();
+                    
+                    // Start with 3G-optimized settings
+                    this.apply3GOptimizations();
+                    
+                    // Non-blocking connection detection
+                    this.detectConnectionSpeedNonBlocking();
+                    
+                    // Setup event listeners
+                    this.setupEventListeners();
+                },
+
+                // Measure page load time
+                measureLoadTime() {
+                    const loadTime = performance.now();
+                    document.getElementById('loadTime').textContent = `${loadTime.toFixed(0)}ms`;
+                },
+
+                // Apply 3G optimizations immediately
+                apply3GOptimizations() {
+                    console.log('Applying 3G optimizations...');
+                    
+                    // Set 3G mode
+                    this.connectionLevel = 'medium';
+                    this.connectionSpeed = '3G (Detecting...)';
+                    this.optimizationLevel = '3G-Optimized';
+                    this.connectionStatus = { text: '3G Connection' };
+                    
+                    // Apply 3G body class
+                    document.body.className = 'optimization-medium';
+                    
+                    // Remove Tailwind if loaded
+                    this.removeTailwindCSS();
+                    
+                    // Update status
+                    this.updateStatus('3G');
+                    
+                    console.log('3G optimizations applied');
+                },
+
+                // Non-blocking connection detection
+                detectConnectionSpeedNonBlocking() {
+                    // Method 1: Use Navigator Connection API (instant)
+                    if (navigator.connection) {
+                        const conn = navigator.connection;
+                        const level = this.classifyConnectionInstant(conn.effectiveType, conn.downlink);
+                        this.updateConnection(level);
+                        return;
+                    }
+
+                    // Method 2: Start with 3G assumptions, test in background
+                    console.log('No connection API, using 3G defaults with background testing');
+                    
+                    // Run background speed test after page loads
+                    setTimeout(() => {
+                        this.performBackgroundSpeedTest();
+                    }, 2000);
+                },
+
+                // Instant connection classification
+                classifyConnectionInstant(effectiveType, downlink) {
+                    if (effectiveType === '4g') return 'fast';
+                    if (effectiveType === '3g') return 'medium';
+                    if (effectiveType === '2g' || effectiveType === 'slow-2g') return 'slow';
+                    
+                    if (downlink && downlink > 1.5) return 'fast';
+                    if (downlink && downlink > 0.5) return 'medium';
+                    
+                    return 'medium'; // Default to 3G
+                },
+
+                // Update connection information
+                updateConnection(level) {
+                    const config = this.speedConfig[level];
+                    if (!config) return;
+
+                    this.connectionLevel = level;
+                    this.connectionSpeed = config.name;
+                    this.optimizationLevel = config.name;
+                    this.connectionStatus = { text: config.text };
+                    this.lastUpdated = new Date().toLocaleTimeString();
+
+                    // Apply CSS based on connection speed
+                    this.applyCSSForConnection(level);
+
+                    // Update status
+                    this.updateStatus(level);
+
+                    console.log(`Updated to ${level} connection:`, config);
+                },
+
+                // Apply CSS based on connection speed
+                applyCSSForConnection(level) {
+                    if (level === 'fast') {
+                        this.loadTailwindCSS();
+                        document.body.className = 'optimization-fast';
+                        console.log('Fast connection detected - loading Tailwind CSS');
+                    } else {
+                        this.removeTailwindCSS();
+                        document.body.className = `optimization-${level}`;
+                        console.log(`${level} connection detected - using critical CSS only`);
+                    }
+                },
+
+                // Load Tailwind CSS for fast connections
+                loadTailwindCSS() {
+                    if (this.tailwindLoaded) return;
+                    
+                    console.log('Loading Tailwind CSS for fast connection...');
+                    
+                    // Create Tailwind CSS link
+                    const tailwindLink = document.createElement('link');
+                    tailwindLink.rel = 'stylesheet';
+                    tailwindLink.href = 'dist/output.css';
+                    tailwindLink.id = 'tailwind-css';
+                    tailwindLink.onload = () => {
+                        console.log('Tailwind CSS loaded successfully');
+                        this.tailwindLoaded = true;
+                        this.updateMetrics('fast');
+                    };
+                    tailwindLink.onerror = () => {
+                        console.log('Tailwind CSS failed to load, keeping critical CSS');
+                        this.updateMetrics('3G');
+                    };
+                    
+                    document.head.appendChild(tailwindLink);
+                },
+
+                // Remove Tailwind CSS for 3G connections
+                removeTailwindCSS() {
+                    const tailwindLink = document.getElementById('tailwind-css');
+                    if (tailwindLink) {
+                        tailwindLink.remove();
+                        this.tailwindLoaded = false;
+                        console.log('Tailwind CSS removed for 3G optimization');
+                    }
+                },
+
+                // Update status content
+                updateStatus(level) {
+                    const content = document.getElementById('statusContent');
+                    let html = '';
+
+                    if (level === 'fast') {
+                        html = `
+                            <p>✅ Tailwind CSS loaded successfully</p>
+                            <p>✅ Beautiful animations enabled</p>
+                            <p>✅ Visual effects active</p>
+                            <p>✅ Full feature set available</p>
+                        `;
+                        this.updateMetrics('fast');
+                    } else {
+                        html = `
+                            <p>✅ Critical CSS only (3G optimized)</p>
+                            <p>✅ Minimal animations</p>
+                            <p>✅ Fast loading</p>
+                            <p>✅ Bandwidth friendly</p>
+                        `;
+                        this.updateMetrics('3G');
+                    }
+
+                    content.innerHTML = html;
+                },
+
+                // Update performance metrics
+                updateMetrics(mode) {
+                    if (mode === 'fast') {
+                        document.getElementById('cssSize').textContent = '50KB';
+                        document.getElementById('features').textContent = 'Full';
+                        document.getElementById('bandwidth').textContent = 'Standard';
+                    } else {
+                        document.getElementById('cssSize').textContent = '2KB';
+                        document.getElementById('features').textContent = 'Basic';
+                        document.getElementById('bandwidth').textContent = 'Minimal';
+                    }
+                },
+
+                // Background speed test
+                async performBackgroundSpeedTest() {
+                    if (this.speedTestRunning) return;
+                    this.speedTestRunning = true;
+                    
+                    console.log('Running background speed test...');
+                    
+                    try {
+                        const startTime = performance.now();
+                        const testData = '0'.repeat(1024); // 1KB test
+                        const testUrl = `data:text/plain;base64,${btoa(testData)}`;
+                        
+                        const response = await fetch(testUrl, { 
+                            cache: 'no-cache',
+                            signal: AbortSignal.timeout(3000)
+                        });
+                        
+                        if (response.ok) {
+                            const duration = performance.now() - startTime;
+                            const level = duration < 100 ? 'fast' : duration < 300 ? 'medium' : 'slow';
+                            
+                            // Only update if significantly different
+                            if (level !== this.connectionLevel) {
+                                this.updateConnection(level);
+                            }
+                        }
+                    } catch (error) {
+                        console.log('Background speed test failed, keeping current settings');
+                    } finally {
+                        this.speedTestRunning = false;
+                    }
+                },
+
+                // Simulate connection for testing
+                simulateConnection(level) {
+                    console.log(`Simulating ${level} connection...`);
+                    this.updateConnection(level);
+                },
+
+                // Run speed test manually
+                runSpeedTest() {
+                    if (this.speedTestRunning) {
+                        console.log('Speed test already running...');
+                        return;
+                    }
+                    
+                    this.connectionStatus = { text: 'Testing...' };
+                    this.performBackgroundSpeedTest();
+                },
+
+                // Toggle lightweight mode
+                toggleLightweightMode() {
+                    this.lightweightMode = !this.lightweightMode;
+                    if (this.lightweightMode) {
+                        this.removeTailwindCSS();
+                        document.body.className = 'optimization-slow';
+                        this.updateMetrics('3G');
+                    } else {
+                        this.applyCSSForConnection(this.connectionLevel);
+                    }
+                },
+
+                // Toggle CSS mode manually
+                toggleCSS() {
+                    if (this.connectionLevel === 'fast') {
+                        this.removeTailwindCSS();
+                        document.body.className = 'optimization-medium';
+                        this.updateMetrics('3G');
+                    } else {
+                        this.loadTailwindCSS();
+                        document.body.className = 'optimization-fast';
+                        this.updateMetrics('fast');
+                    }
+                },
+
+                // Setup event listeners
+                setupEventListeners() {
+                    // Monitor connection changes
+                    if (navigator.connection) {
+                        navigator.connection.addEventListener('change', () => {
+                            const conn = navigator.connection;
+                            const level = this.classifyConnectionInstant(conn.effectiveType, conn.downlink);
+                            this.updateConnection(level);
+                        });
+                    }
+
+                    // Monitor online/offline
+                    window.addEventListener('online', () => {
+                        this.updateConnection('medium');
+                    });
+
+                    window.addEventListener('offline', () => {
+                        this.updateConnection('slow');
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
