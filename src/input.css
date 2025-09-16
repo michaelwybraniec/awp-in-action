@@ -66,3 +66,46 @@
     will-change: auto;
   }
 }
+
+/* Layout optimization classes */
+@layer components {
+  .layout-simple {
+    @apply grid-cols-1 gap-2;
+  }
+  
+  .layout-standard {
+    @apply grid-cols-1 md:grid-cols-2 gap-4;
+  }
+  
+  .layout-enhanced {
+    @apply grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  }
+  
+  .mobile-optimized {
+    @apply text-sm p-2;
+  }
+  
+  .desktop-optimized {
+    @apply text-base p-6;
+  }
+  
+  .simplified-interactions * {
+    @apply transition-none;
+  }
+  
+  .enhanced-interactions * {
+    @apply transition-all duration-300;
+  }
+  
+  .quality-low {
+    @apply opacity-60;
+  }
+  
+  .quality-medium {
+    @apply opacity-80;
+  }
+  
+  .quality-high {
+    @apply opacity-100;
+  }
+}

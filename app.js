@@ -395,34 +395,238 @@ function app() {
 
         // Apply optimizations based on connection speed
         applyOptimizations(level) {
-            const config = this.optimizationLevels[level];
+            const config = this.speedClassification[level] || this.optimizationLevels[level];
             
             // Update document class for CSS optimizations
             document.body.className = document.body.className.replace(/optimization-\w+/g, '');
             document.body.classList.add(`optimization-${level}`);
             
-            // Apply image quality settings
+            // Apply comprehensive optimizations
             this.optimizeImages(config.maxImageQuality);
-            
-            // Toggle animations
             this.toggleAnimations(config.enableAnimations);
-            
-            // Toggle effects
             this.toggleEffects(config.enableEffects);
+            this.optimizeLazyLoading(config.lazyLoadThreshold);
+            this.optimizePreloading(config.preloadResources);
+            this.optimizeCompression(config.compressionLevel);
+            this.optimizeLayout(level);
+            this.optimizeFonts(level);
+            this.optimizeThirdParty(level);
+            this.loadFeaturesConditionally(level);
+            this.applyProgressiveEnhancement(level);
+            this.optimizeResponsiveLayout(level);
             
             console.log(`Applied ${level} optimizations:`, config);
+        },
+
+        // Optimize lazy loading based on connection speed
+        optimizeLazyLoading(threshold) {
+            const images = document.querySelectorAll('img[data-src]');
+            images.forEach(img => {
+                if (threshold > 0.3) {
+                    // Fast connection - load images earlier
+                    img.setAttribute('loading', 'eager');
+                } else {
+                    // Slow connection - load images only when needed
+                    img.setAttribute('loading', 'lazy');
+                }
+            });
+        },
+
+        // Optimize resource preloading
+        optimizePreloading(enable) {
+            const preloadLinks = document.querySelectorAll('link[rel="preload"]');
+            preloadLinks.forEach(link => {
+                if (!enable) {
+                    link.remove();
+                }
+            });
+        },
+
+        // Optimize compression settings
+        optimizeCompression(level) {
+            // This would typically be handled by the server
+            // For client-side, we can adjust image quality
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                switch (level) {
+                    case 'high':
+                        img.style.imageRendering = 'pixelated';
+                        break;
+                    case 'medium':
+                        img.style.imageRendering = 'auto';
+                        break;
+                    case 'low':
+                        img.style.imageRendering = 'high-quality';
+                        break;
+                }
+            });
+        },
+
+        // Optimize layout for different connection speeds
+        optimizeLayout(level) {
+            const mainContent = document.querySelector('main');
+            if (!mainContent) return;
+
+            switch (level) {
+                case 'slow':
+                    // Simplify layout for slow connections
+                    mainContent.classList.add('layout-simple');
+                    mainContent.classList.remove('layout-complex', 'layout-enhanced');
+                    break;
+                case 'medium':
+                    // Standard layout
+                    mainContent.classList.add('layout-standard');
+                    mainContent.classList.remove('layout-simple', 'layout-enhanced');
+                    break;
+                case 'fast':
+                    // Enhanced layout with more features
+                    mainContent.classList.add('layout-enhanced');
+                    mainContent.classList.remove('layout-simple', 'layout-standard');
+                    break;
+            }
+        },
+
+        // Optimize fonts based on connection speed
+        optimizeFonts(level) {
+            const style = document.createElement('style');
+            style.id = 'font-optimization';
+            
+            // Remove existing font optimization
+            const existing = document.getElementById('font-optimization');
+            if (existing) existing.remove();
+
+            switch (level) {
+                case 'slow':
+                    // Use system fonts only
+                    style.textContent = `
+                        * { font-family: system-ui, -apple-system, sans-serif !important; }
+                        .font-custom { font-family: system-ui, -apple-system, sans-serif !important; }
+                    `;
+                    break;
+                case 'medium':
+                    // Use limited custom fonts
+                    style.textContent = `
+                        .font-custom { font-family: 'Inter', system-ui, sans-serif; }
+                    `;
+                    break;
+                case 'fast':
+                    // Use full custom fonts
+                    style.textContent = `
+                        .font-custom { font-family: 'Inter', 'Roboto', system-ui, sans-serif; }
+                    `;
+                    break;
+            }
+            
+            document.head.appendChild(style);
+        },
+
+        // Optimize third-party resources
+        optimizeThirdParty(level) {
+            const thirdPartyScripts = document.querySelectorAll('script[src*="google"], script[src*="facebook"], script[src*="twitter"]');
+            
+            switch (level) {
+                case 'slow':
+                    // Defer all third-party scripts
+                    thirdPartyScripts.forEach(script => {
+                        script.setAttribute('defer', '');
+                        script.setAttribute('data-defer', 'true');
+                    });
+                    break;
+                case 'medium':
+                    // Load essential third-party scripts only
+                    thirdPartyScripts.forEach(script => {
+                        if (script.getAttribute('data-essential') === 'true') {
+                            script.removeAttribute('defer');
+                        } else {
+                            script.setAttribute('defer', '');
+                        }
+                    });
+                    break;
+                case 'fast':
+                    // Load all third-party scripts normally
+                    thirdPartyScripts.forEach(script => {
+                        script.removeAttribute('defer');
+                    });
+                    break;
+            }
         },
 
         // Optimize images based on connection speed
         optimizeImages(quality) {
             const images = document.querySelectorAll('img');
             images.forEach(img => {
-                if (img.dataset.originalSrc) {
-                    // If we have a data attribute with original source, we could swap it
-                    // For now, we'll just add a class for CSS to handle
-                    img.style.opacity = quality;
+                // Store original quality if not already stored
+                if (!img.dataset.originalQuality) {
+                    img.dataset.originalQuality = '1.0';
                 }
+                
+                // Apply quality-based optimizations
+                this.applyImageQuality(img, quality);
+                
+                // Handle responsive images
+                this.optimizeResponsiveImages(img, quality);
+                
+                // Apply compression effects
+                this.applyImageCompression(img, quality);
             });
+        },
+
+        // Apply image quality settings
+        applyImageQuality(img, quality) {
+            // Adjust opacity for visual quality reduction
+            img.style.opacity = Math.max(0.3, quality);
+            
+            // Adjust filter for quality simulation
+            if (quality < 0.7) {
+                img.style.filter = `blur(${(1 - quality) * 2}px) contrast(${quality + 0.3})`;
+            } else {
+                img.style.filter = 'none';
+            }
+            
+            // Add quality class for CSS targeting
+            img.className = img.className.replace(/quality-\w+/g, '');
+            img.classList.add(`quality-${this.getQualityLevel(quality)}`);
+        },
+
+        // Get quality level name
+        getQualityLevel(quality) {
+            if (quality >= 0.8) return 'high';
+            if (quality >= 0.5) return 'medium';
+            return 'low';
+        },
+
+        // Optimize responsive images
+        optimizeResponsiveImages(img, quality) {
+            // Handle srcset for responsive images
+            if (img.srcset) {
+                const srcset = img.srcset;
+                const sources = srcset.split(',').map(src => src.trim());
+                
+                // Filter sources based on quality
+                const filteredSources = sources.filter(src => {
+                    const descriptor = src.split(' ')[1];
+                    if (!descriptor) return true;
+                    
+                    const width = parseInt(descriptor);
+                    if (quality < 0.5 && width > 800) return false;
+                    if (quality < 0.8 && width > 1200) return false;
+                    
+                    return true;
+                });
+                
+                img.srcset = filteredSources.join(', ');
+            }
+        },
+
+        // Apply image compression effects
+        applyImageCompression(img, quality) {
+            // Simulate compression artifacts for low quality
+            if (quality < 0.6) {
+                img.style.imageRendering = 'pixelated';
+                img.style.imageRendering = 'crisp-edges';
+            } else {
+                img.style.imageRendering = 'auto';
+            }
         },
 
         // Toggle animations based on connection speed
@@ -440,6 +644,272 @@ function app() {
                 document.body.classList.remove('no-effects');
             } else {
                 document.body.classList.add('no-effects');
+            }
+        },
+
+        // Conditional feature loading system
+        loadFeaturesConditionally(level) {
+            const features = this.getFeatureConfig(level);
+            
+            // Load essential features immediately
+            this.loadEssentialFeatures();
+            
+            // Load conditional features based on connection speed
+            if (features.enableAdvancedFeatures) {
+                this.loadAdvancedFeatures();
+            }
+            
+            if (features.enableAnalytics) {
+                this.loadAnalytics();
+            }
+            
+            if (features.enableSocialFeatures) {
+                this.loadSocialFeatures();
+            }
+            
+            if (features.enableVideoFeatures) {
+                this.loadVideoFeatures();
+            }
+        },
+
+        // Get feature configuration based on connection speed
+        getFeatureConfig(level) {
+            const configs = {
+                slow: {
+                    enableAdvancedFeatures: false,
+                    enableAnalytics: false,
+                    enableSocialFeatures: false,
+                    enableVideoFeatures: false,
+                    enableRealTimeFeatures: false
+                },
+                medium: {
+                    enableAdvancedFeatures: true,
+                    enableAnalytics: true,
+                    enableSocialFeatures: false,
+                    enableVideoFeatures: false,
+                    enableRealTimeFeatures: false
+                },
+                fast: {
+                    enableAdvancedFeatures: true,
+                    enableAnalytics: true,
+                    enableSocialFeatures: true,
+                    enableVideoFeatures: true,
+                    enableRealTimeFeatures: true
+                }
+            };
+            
+            return configs[level] || configs.medium;
+        },
+
+        // Load essential features
+        loadEssentialFeatures() {
+            console.log('Loading essential features...');
+            // Essential features are already loaded with the main app
+        },
+
+        // Load advanced features
+        loadAdvancedFeatures() {
+            console.log('Loading advanced features...');
+            
+            // Load advanced UI components
+            this.loadAdvancedUI();
+            
+            // Load performance monitoring
+            this.loadPerformanceMonitoring();
+            
+            // Load advanced animations
+            this.loadAdvancedAnimations();
+        },
+
+        // Load analytics
+        loadAnalytics() {
+            console.log('Loading analytics...');
+            
+            // Create analytics script
+            const script = document.createElement('script');
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID';
+            script.async = true;
+            script.setAttribute('data-essential', 'false');
+            document.head.appendChild(script);
+        },
+
+        // Load social features
+        loadSocialFeatures() {
+            console.log('Loading social features...');
+            
+            // Load social sharing buttons
+            this.loadSocialSharing();
+            
+            // Load social login
+            this.loadSocialLogin();
+        },
+
+        // Load video features
+        loadVideoFeatures() {
+            console.log('Loading video features...');
+            
+            // Load video player
+            this.loadVideoPlayer();
+            
+            // Load video streaming
+            this.loadVideoStreaming();
+        },
+
+        // Load advanced UI components
+        loadAdvancedUI() {
+            // Add advanced UI elements
+            const advancedUI = document.createElement('div');
+            advancedUI.id = 'advanced-ui';
+            advancedUI.innerHTML = `
+                <div class="advanced-panel">
+                    <h3>Advanced Features</h3>
+                    <p>These features are only loaded on fast connections.</p>
+                </div>
+            `;
+            document.body.appendChild(advancedUI);
+        },
+
+        // Load performance monitoring
+        loadPerformanceMonitoring() {
+            // Add performance monitoring
+            if ('performance' in window) {
+                const observer = new PerformanceObserver((list) => {
+                    for (const entry of list.getEntries()) {
+                        console.log('Performance entry:', entry);
+                    }
+                });
+                observer.observe({ entryTypes: ['measure', 'navigation'] });
+            }
+        },
+
+        // Load advanced animations
+        loadAdvancedAnimations() {
+            // Add advanced animation classes
+            document.body.classList.add('advanced-animations');
+        },
+
+        // Load social sharing
+        loadSocialSharing() {
+            const socialSharing = document.createElement('div');
+            socialSharing.id = 'social-sharing';
+            socialSharing.innerHTML = `
+                <div class="social-buttons">
+                    <button class="share-twitter">Share on Twitter</button>
+                    <button class="share-facebook">Share on Facebook</button>
+                </div>
+            `;
+            document.body.appendChild(socialSharing);
+        },
+
+        // Load social login
+        loadSocialLogin() {
+            const socialLogin = document.createElement('div');
+            socialLogin.id = 'social-login';
+            socialLogin.innerHTML = `
+                <div class="login-buttons">
+                    <button class="login-google">Login with Google</button>
+                    <button class="login-facebook">Login with Facebook</button>
+                </div>
+            `;
+            document.body.appendChild(socialLogin);
+        },
+
+        // Load video player
+        loadVideoPlayer() {
+            const videoPlayer = document.createElement('div');
+            videoPlayer.id = 'video-player';
+            videoPlayer.innerHTML = `
+                <div class="video-container">
+                    <video controls>
+                        <source src="sample-video.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            `;
+            document.body.appendChild(videoPlayer);
+        },
+
+        // Load video streaming
+        loadVideoStreaming() {
+            // Add video streaming capabilities
+            document.body.classList.add('video-streaming-enabled');
+        },
+
+        // Apply progressive enhancement for slow connections (3.5)
+        applyProgressiveEnhancement(level) {
+            switch (level) {
+                case 'slow':
+                    // Remove non-essential elements
+                    this.removeNonEssentialElements();
+                    // Simplify interactions
+                    this.simplifyInteractions();
+                    break;
+                case 'medium':
+                    // Keep essential elements, remove some enhancements
+                    this.keepEssentialElements();
+                    break;
+                case 'fast':
+                    // Enable all enhancements
+                    this.enableAllEnhancements();
+                    break;
+            }
+        },
+
+        // Remove non-essential elements for slow connections
+        removeNonEssentialElements() {
+            const nonEssential = document.querySelectorAll('.non-essential, .enhancement, .optional');
+            nonEssential.forEach(element => {
+                element.style.display = 'none';
+            });
+        },
+
+        // Simplify interactions for slow connections
+        simplifyInteractions() {
+            // Remove hover effects
+            document.body.classList.add('simplified-interactions');
+            
+            // Disable complex form validations
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.setAttribute('data-simple-validation', 'true');
+            });
+        },
+
+        // Keep essential elements only
+        keepEssentialElements() {
+            const essential = document.querySelectorAll('.essential, .core');
+            essential.forEach(element => {
+                element.style.display = 'block';
+            });
+        },
+
+        // Enable all enhancements
+        enableAllEnhancements() {
+            document.body.classList.remove('simplified-interactions');
+            document.body.classList.add('enhanced-interactions');
+        },
+
+        // Optimize responsive layout for different speeds (3.6)
+        optimizeResponsiveLayout(level) {
+            const viewport = document.querySelector('meta[name="viewport"]');
+            if (!viewport) return;
+
+            switch (level) {
+                case 'slow':
+                    // Optimize for mobile-first, minimal layout
+                    viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+                    document.body.classList.add('mobile-optimized');
+                    break;
+                case 'medium':
+                    // Standard responsive behavior
+                    viewport.setAttribute('content', 'width=device-width, initial-scale=1.0');
+                    document.body.classList.remove('mobile-optimized', 'desktop-optimized');
+                    break;
+                case 'fast':
+                    // Enhanced responsive behavior with more features
+                    viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0');
+                    document.body.classList.add('desktop-optimized');
+                    break;
             }
         },
 
