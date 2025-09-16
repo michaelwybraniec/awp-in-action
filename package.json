@@ -1,0 +1,31 @@
+{
+  "name": "self-optimizing-frontend-app",
+  "version": "1.0.0",
+  "description": "A self-optimizing frontend app that adapts to internet connection speed",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "css:build": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
+    "css:prod": "tailwindcss -i ./src/input.css -o ./dist/output.css --minify"
+  },
+  "keywords": [
+    "frontend",
+    "optimization",
+    "tailwind",
+    "alpinejs",
+    "performance"
+  ],
+  "author": "Michael Wybraniec (ONE-FRONT.COM, OVERVIBING.COM)",
+  "license": "MIT",
+  "devDependencies": {
+    "tailwindcss": "^3.4.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "alpinejs": "^3.13.0"
+  }
+}
