@@ -9,6 +9,12 @@
     <style>
         /* Critical CSS - loads immediately for 3G */
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { 
+            height: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden;
+        }
         body { 
             font-family: system-ui, -apple-system, sans-serif; 
             line-height: 1.6; 
@@ -30,6 +36,8 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             flex-shrink: 0;
             z-index: 50;
+            margin: 0 !important;
+            padding: 0 !important;
         }
         .main { 
             flex: 1; 
