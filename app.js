@@ -115,10 +115,10 @@ function app() {
             this.setupSpeedMonitoring();
             
             // Alpine.js specific initialization
-            this.$nextTick(() => {
+            setTimeout(() => {
                 console.log('Alpine.js DOM ready');
                 this.updateDisplay();
-            });
+            }, 0);
         },
 
         // Apply 3G optimizations immediately (non-blocking)
@@ -137,9 +137,6 @@ function app() {
             
             // Apply medium optimizations immediately
             this.applyOptimizations('medium');
-            
-            // Update UI immediately
-            this.updateDisplay();
         },
 
         // Non-blocking connection detection
@@ -1324,8 +1321,13 @@ function app() {
 
         // Update display elements
         updateDisplay() {
-            // Force Alpine.js to re-evaluate reactive properties
-            this.$forceUpdate();
+            // Alpine.js will automatically re-render when reactive properties change
+            console.log('Display updated:', {
+                connectionSpeed: this.connectionSpeed,
+                optimizationLevel: this.optimizationLevel,
+                lastUpdated: this.lastUpdated,
+                connectionStatus: this.connectionStatus
+            });
         },
 
         // Alpine.js reactive getters
