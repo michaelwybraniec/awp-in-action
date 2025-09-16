@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Switching Test</title>
+    <style>
+        /* Critical CSS for 3G */
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            margin: 0; 
+            padding: 1rem; 
+            background: #f8f9fa;
+        }
+        .test-container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 2rem; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status { 
+            display: inline-block; 
+            width: 12px; 
+            height: 12px; 
+            border-radius: 50%; 
+            margin-right: 8px;
+        }
+        .status-3g { background: #ffc107; }
+        .status-fast { background: #28a745; }
+        .btn { 
+            padding: 0.5rem 1rem; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            margin: 0.25rem;
+            font-size: 14px;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        
+        /* 3G mode - no animations */
+        .mode-3g * { transition: none !important; }
+        .mode-3g .card { 
+            background: white; 
+            padding: 1rem; 
+            margin: 1rem 0; 
+            border-radius: 4px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        /* Fast mode - with animations */
+        .mode-fast .card { 
+            background: white; 
+            padding: 1rem; 
+            margin: 1rem 0; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .mode-fast .card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+        }
+        .mode-fast .btn:hover { 
+            transform: scale(1.05); 
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="mode-3g">
+    <div class="test-container">
+        <h1>CSS Switching Test</h1>
+        
+        <div style="display: flex; align-items: center; margin-bottom: 2rem;">
+            <span class="status status-3g" id="statusIndicator"></span>
+            <span id="statusText">3G Mode (Critical CSS)</span>
+        </div>
+        
+        <div class="card">
+            <h2>Test Cards</h2>
+            <p>Hover over these cards to see the difference between 3G and Fast modes.</p>
+            <p><strong>3G Mode:</strong> No animations, basic styling</p>
+            <p><strong>Fast Mode:</strong> Smooth hover effects, enhanced styling</p>
+        </div>
+        
+        <div class="card">
+            <h2>CSS Loading Status</h2>
+            <p id="cssStatus">Critical CSS loaded (3G optimized)</p>
+            <p id="tailwindStatus">Tailwind CSS: Not loaded</p>
+        </div>
+        
+        <div class="card">
+            <h2>Controls</h2>
+            <button class="btn btn-primary" onclick="switchTo3G()">Switch to 3G Mode</button>
+            <button class="btn btn-secondary" onclick="switchToFast()">Switch to Fast Mode</button>
+            <button class="btn btn-secondary" onclick="testTailwind()">Test Tailwind Loading</button>
+        </div>
+        
+        <div class="card">
+            <h2>Performance Info</h2>
+            <p><strong>Current CSS:</strong> <span id="currentCSS">Critical CSS (2KB)</span></p>
+            <p><strong>Load Time:</strong> <span id="loadTime">-</span></p>
+            <p><strong>Bandwidth Used:</strong> <span id="bandwidth">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        let tailwindLoaded = false;
+        const startTime = performance.now();
+        
+        // Update load time
+        document.getElementById('loadTime').textContent = `${(performance.now() - startTime).toFixed(0)}ms`;
+        
+        function switchTo3G() {
+            console.log('Switching to 3G mode...');
+            
+            // Remove Tailwind CSS
+            const tailwindLink = document.getElementById('tailwind-css');
+            if (tailwindLink) {
+                tailwindLink.remove();
+                tailwindLoaded = false;
+            }
+            
+            // Update body class
+            document.body.className = 'mode-3g';
+            
+            // Update status
+            document.getElementById('statusIndicator').className = 'status status-3g';
+            document.getElementById('statusText').textContent = '3G Mode (Critical CSS)';
+            document.getElementById('cssStatus').textContent = 'Critical CSS loaded (3G optimized)';
+            document.getElementById('tailwindStatus').textContent = 'Tailwind CSS: Not loaded';
+            document.getElementById('currentCSS').textContent = 'Critical CSS (2KB)';
+            
+            console.log('Switched to 3G mode');
+        }
+        
+        function switchToFast() {
+            console.log('Switching to fast mode...');
+            
+            // Update body class
+            document.body.className = 'mode-fast';
+            
+            // Update status
+            document.getElementById('statusIndicator').className = 'status status-fast';
+            document.getElementById('statusText').textContent = 'Fast Mode (Enhanced CSS)';
+            document.getElementById('cssStatus').textContent = 'Enhanced CSS loaded (fast connection)';
+            document.getElementById('currentCSS').textContent = 'Enhanced CSS (5KB)';
+            
+            console.log('Switched to fast mode');
+        }
+        
+        function testTailwind() {
+            if (tailwindLoaded) {
+                console.log('Tailwind already loaded');
+                return;
+            }
+            
+            console.log('Loading Tailwind CSS...');
+            
+            // Create Tailwind CSS link
+            const tailwindLink = document.createElement('link');
+            tailwindLink.rel = 'stylesheet';
+            tailwindLink.href = 'dist/output.css';
+            tailwindLink.id = 'tailwind-css';
+            tailwindLink.onload = () => {
+                console.log('Tailwind CSS loaded successfully');
+                tailwindLoaded = true;
+                document.getElementById('tailwindStatus').textContent = 'Tailwind CSS: Loaded successfully';
+                document.getElementById('currentCSS').textContent = 'Tailwind CSS (50KB)';
+            };
+            tailwindLink.onerror = () => {
+                console.log('Tailwind CSS failed to load');
+                document.getElementById('tailwindStatus').textContent = 'Tailwind CSS: Failed to load';
+            };
+            
+            document.head.appendChild(tailwindLink);
+        }
+        
+        // Simulate connection detection
+        setTimeout(() => {
+            console.log('Simulating connection detection...');
+            // Start with 3G, then switch to fast after 3 seconds
+            setTimeout(() => {
+                switchToFast();
+                testTailwind();
+            }, 3000);
+        }, 1000);
+    </script>
+</body>
+</html>
