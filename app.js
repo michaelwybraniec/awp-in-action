@@ -12,6 +12,9 @@ function app() {
             color: 'bg-gray-400',
             text: 'Checking...'
         },
+        
+        // UI state
+        mobileMenuOpen: false,
 
         // Speed detection configuration
         speedTestConfig: {
