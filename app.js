@@ -16,6 +16,7 @@ function app() {
         // UI state
         mobileMenuOpen: false,
         lightweightMode: false,
+        statusPanelOpen: false,
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -3057,6 +3058,11 @@ function app() {
                 return window.mobileDeviceTester.deviceInfo;
             }
             return { isMobile: false, isTablet: false, isPhone: false };
+        },
+
+        // Toggle status panel (Task 6.1)
+        toggleStatusPanel() {
+            this.statusPanelOpen = !this.statusPanelOpen;
         }
     }
 }

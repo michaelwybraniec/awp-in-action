@@ -139,7 +139,7 @@ Michael Wybraniec (ONE-FRONT.COM, OVERVIBING.COM)
 - [x] 5.6: Mobile device testing and optimization
 
 ### 6. User Experience and Interface
-- [ ] 6.1: Create connection status indicator in header
+- [x] 6.1: Create connection status indicator in header
 - [ ] 6.2: Implement loading states for different optimization levels
 - [ ] 6.3: Add user feedback for speed changes
 - [ ] 6.4: Create settings panel for manual optimization control
