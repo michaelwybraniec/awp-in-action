@@ -2424,6 +2424,31 @@
                 </div>
             </div>
         </footer>
+        
+        <!-- Mobile Floating Action Button -->
+        <button class="mobile-fab" @click="toggleMobileMenu()" x-show="isMobile">
+            <span x-text="mobileMenuOpen ? '✕' : '☰'"></span>
+        </button>
+        
+        <!-- Mobile Bottom Navigation -->
+        <nav class="mobile-bottom-nav" x-show="isMobile">
+            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'home' }" @click="setCurrentSection('home')">
+                <div class="mobile-nav-icon">🏠</div>
+                <span>Home</span>
+            </a>
+            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'performance' }" @click="setCurrentSection('performance')">
+                <div class="mobile-nav-icon">⚡</div>
+                <span>Performance</span>
+            </a>
+            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'settings' }" @click="setCurrentSection('settings')">
+                <div class="mobile-nav-icon">⚙️</div>
+                <span>Settings</span>
+            </a>
+            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'analytics' }" @click="setCurrentSection('analytics')">
+                <div class="mobile-nav-icon">📊</div>
+                <span>Analytics</span>
+            </a>
+        </nav>
     </div>
 
     <script type="module" src="speed-simulator.js"></script>
@@ -2464,30 +2489,5 @@
     
     <!-- Comprehensive Test Runner -->
     <script type="module" src="run-comprehensive-test.js"></script>
-    
-    <!-- Mobile Floating Action Button -->
-    <button class="mobile-fab" @click="toggleMobileMenu()" x-show="isMobile">
-        <span x-text="mobileMenuOpen ? '✕' : '☰'"></span>
-    </button>
-    
-    <!-- Mobile Bottom Navigation -->
-    <nav class="mobile-bottom-nav" x-show="isMobile">
-        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'home' }" @click="setCurrentSection('home')">
-            <div class="mobile-nav-icon">🏠</div>
-            <span>Home</span>
-        </a>
-        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'performance' }" @click="setCurrentSection('performance')">
-            <div class="mobile-nav-icon">⚡</div>
-            <span>Performance</span>
-        </a>
-        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'settings' }" @click="setCurrentSection('settings')">
-            <div class="mobile-nav-icon">⚙️</div>
-            <span>Settings</span>
-        </a>
-        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'analytics' }" @click="setCurrentSection('analytics')">
-            <div class="mobile-nav-icon">📊</div>
-            <span>Analytics</span>
-        </a>
-    </nav>
 </body>
 </html>
