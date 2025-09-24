@@ -244,6 +244,15 @@ function app() {
         headerMenuOpen: false,
         testingPanelOpen: false, // Side panel for testing tools
         
+        // Testing sections state - all hidden by default
+        testingSections: {
+            speedSimulator: false,
+            optimizationValidator: false,
+            networkTester: false,
+            mobileDeviceTester: false,
+            browserCompatibility: false
+        },
+        
         // Advanced caching system (AWP Next)
         advancedCaching: {
             enabled: false,
@@ -3396,6 +3405,12 @@ function app() {
         toggleTestingPanel() {
             this.testingPanelOpen = !this.testingPanelOpen;
             console.log('Testing panel toggled:', this.testingPanelOpen);
+        },
+
+        // Toggle individual testing section
+        toggleTestingSection(sectionName) {
+            this.testingSections[sectionName] = !this.testingSections[sectionName];
+            console.log(`Testing section ${sectionName} toggled:`, this.testingSections[sectionName]);
         },
 
         // User Analytics methods (Grid Item 4)
