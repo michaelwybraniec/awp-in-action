@@ -670,6 +670,69 @@
         .feature-indicator {
             animation: slideIn 0.3s ease-out;
         }
+
+        /* Lazy loading transitions (Task 4.2) */
+        [data-lazy] {
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .animate-loaded {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .chart-loaded {
+            animation: fadeInScale 0.8s ease-out;
+        }
+
+        .advanced-loaded {
+            animation: fadeInSlide 0.7s ease-out;
+        }
+
+        .ui-loaded {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
     </style>
     
     <!-- Tailwind CSS will be loaded dynamically for fast connections -->
@@ -928,7 +991,7 @@
                     </div>
 
                     <!-- Grid Item 4: Animations -->
-                    <div class="grid-item bg-gradient-to-br from-purple-50 to-pink-100 border border-purple-200">
+                    <div class="grid-item bg-gradient-to-br from-purple-50 to-pink-100 border border-purple-200" data-lazy="animations" style="opacity: 0.5;">
                         <div class="flex items-center mb-4">
                             <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center mr-3">
                                 <span class="text-white text-sm">✨</span>
@@ -965,7 +1028,7 @@
                                             </div>
                                         </div>
                     <!-- Grid Item 5: Content Loading -->
-                    <div class="grid-item bg-gradient-to-br from-green-50 to-emerald-100 border border-green-200">
+                    <div class="grid-item bg-gradient-to-br from-green-50 to-emerald-100 border border-green-200" data-lazy="ui" style="opacity: 0.5;">
                         <div class="flex items-center mb-4">
                             <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mr-3">
                                 <span class="text-white text-sm">📄</span>
@@ -1010,7 +1073,7 @@
                                                 </div>
 
                     <!-- Grid Item 6: 3G vs Heavy Features -->
-                    <div class="grid-item bg-gradient-to-br from-orange-50 to-red-100 border border-orange-200">
+                    <div class="grid-item bg-gradient-to-br from-orange-50 to-red-100 border border-orange-200" data-lazy="advanced" style="opacity: 0.5;">
                         <div class="flex items-center mb-4">
                             <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
                                 <span class="text-white text-sm">⚖️</span>

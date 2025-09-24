@@ -26,6 +26,16 @@ function app() {
         coreFeaturesEnabled: false,
         enhancedFeaturesEnabled: false,
 
+        // Lazy loading state (Task 4.2)
+        lazyLoadedComponents: {
+            animations: false,
+            charts: false,
+            advancedFeatures: false,
+            nonCriticalUI: false
+        },
+        intersectionObserver: null,
+        lazyLoadThreshold: 0.1, // Default threshold
+
         // Super-efficient speed detection configuration (3G optimized)
         speedTestConfig: {
             testSizes: [256, 512], // Minimal sizes for 3G
@@ -143,6 +153,9 @@ function app() {
             setTimeout(() => {
                 console.log('Alpine.js DOM ready');
                 this.updateDisplay();
+                
+                // Initialize lazy loading (Task 4.2)
+                this.initLazyLoading();
             }, 0);
         },
 
@@ -1637,6 +1650,9 @@ function app() {
             // Implement code splitting based on connection speed (Task 4.1)
             this.loadCodeForConnectionSpeed(speed);
             
+            // Reset and reinitialize lazy loading for new connection speed (Task 4.2)
+            this.resetLazyLoading();
+            
             console.log(`Connection simulated as ${speed}`);
         },
 
@@ -1793,6 +1809,188 @@ function app() {
             document.querySelectorAll('.feature-indicator').forEach(el => el.remove());
             
             console.log('Dynamic modules unloaded');
+        },
+
+        // Lazy loading for non-critical components (Task 4.2)
+        initLazyLoading() {
+            // Set lazy load threshold based on connection speed
+            this.setLazyLoadThreshold();
+            
+            // Initialize Intersection Observer for lazy loading
+            this.initIntersectionObserver();
+            
+            // Mark components for lazy loading
+            this.markComponentsForLazyLoading();
+            
+            console.log('Lazy loading initialized');
+        },
+
+        // Set lazy load threshold based on connection speed
+        setLazyLoadThreshold() {
+            if (this.isSlowConnection) {
+                this.lazyLoadThreshold = 0.05; // Load earlier on slow connections
+            } else if (this.isMediumConnection) {
+                this.lazyLoadThreshold = 0.1; // Standard threshold
+            } else {
+                this.lazyLoadThreshold = 0.2; // Load later on fast connections
+            }
+        },
+
+        // Initialize Intersection Observer
+        initIntersectionObserver() {
+            if ('IntersectionObserver' in window) {
+                this.intersectionObserver = new IntersectionObserver(
+                    (entries) => this.handleIntersection(entries),
+                    {
+                        rootMargin: '50px',
+                        threshold: this.lazyLoadThreshold
+                    }
+                );
+            }
+        },
+
+        // Handle intersection events
+        handleIntersection(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const component = entry.target.dataset.lazyComponent;
+                    this.loadLazyComponent(component);
+                    this.intersectionObserver.unobserve(entry.target);
+                }
+            });
+        },
+
+        // Mark components for lazy loading
+        markComponentsForLazyLoading() {
+            // Mark animation components
+            document.querySelectorAll('[data-lazy="animations"]').forEach(el => {
+                el.dataset.lazyComponent = 'animations';
+                this.intersectionObserver.observe(el);
+            });
+
+            // Mark chart components
+            document.querySelectorAll('[data-lazy="charts"]').forEach(el => {
+                el.dataset.lazyComponent = 'charts';
+                this.intersectionObserver.observe(el);
+            });
+
+            // Mark advanced features
+            document.querySelectorAll('[data-lazy="advanced"]').forEach(el => {
+                el.dataset.lazyComponent = 'advancedFeatures';
+                this.intersectionObserver.observe(el);
+            });
+
+            // Mark non-critical UI elements
+            document.querySelectorAll('[data-lazy="ui"]').forEach(el => {
+                el.dataset.lazyComponent = 'nonCriticalUI';
+                this.intersectionObserver.observe(el);
+            });
+        },
+
+        // Load lazy component based on type
+        async loadLazyComponent(componentType) {
+            if (this.lazyLoadedComponents[componentType]) {
+                return; // Already loaded
+            }
+
+            try {
+                switch(componentType) {
+                    case 'animations':
+                        await this.loadAnimationComponents();
+                        break;
+                    case 'charts':
+                        await this.loadChartComponents();
+                        break;
+                    case 'advancedFeatures':
+                        await this.loadAdvancedFeatures();
+                        break;
+                    case 'nonCriticalUI':
+                        await this.loadNonCriticalUI();
+                        break;
+                }
+                
+                this.lazyLoadedComponents[componentType] = true;
+                console.log(`Lazy loaded: ${componentType}`);
+            } catch (error) {
+                console.error(`Failed to lazy load ${componentType}:`, error);
+            }
+        },
+
+        // Load animation components
+        async loadAnimationComponents() {
+            if (this.isSlowConnection) {
+                return; // Skip animations on slow connections
+            }
+
+            // Simulate loading animation components
+            await this.simulateModuleLoad('animations', 300);
+            
+            // Enable animations
+            document.querySelectorAll('[data-lazy="animations"]').forEach(el => {
+                el.classList.add('animate-loaded');
+                el.style.opacity = '1';
+            });
+        },
+
+        // Load chart components
+        async loadChartComponents() {
+            if (this.isSlowConnection) {
+                return; // Skip charts on slow connections
+            }
+
+            // Simulate loading chart components
+            await this.simulateModuleLoad('charts', 400);
+            
+            // Enable charts
+            document.querySelectorAll('[data-lazy="charts"]').forEach(el => {
+                el.classList.add('chart-loaded');
+                el.style.opacity = '1';
+            });
+        },
+
+        // Load advanced features
+        async loadAdvancedFeatures() {
+            if (!this.isFastConnection) {
+                return; // Only load on fast connections
+            }
+
+            // Simulate loading advanced features
+            await this.simulateModuleLoad('advanced', 600);
+            
+            // Enable advanced features
+            document.querySelectorAll('[data-lazy="advanced"]').forEach(el => {
+                el.classList.add('advanced-loaded');
+                el.style.opacity = '1';
+            });
+        },
+
+        // Load non-critical UI elements
+        async loadNonCriticalUI() {
+            // Simulate loading non-critical UI
+            await this.simulateModuleLoad('ui', 200);
+            
+            // Enable non-critical UI
+            document.querySelectorAll('[data-lazy="ui"]').forEach(el => {
+                el.classList.add('ui-loaded');
+                el.style.opacity = '1';
+            });
+        },
+
+        // Reset lazy loading state
+        resetLazyLoading() {
+            // Reset component states
+            Object.keys(this.lazyLoadedComponents).forEach(key => {
+                this.lazyLoadedComponents[key] = false;
+            });
+
+            // Remove loaded classes
+            document.querySelectorAll('.animate-loaded, .chart-loaded, .advanced-loaded, .ui-loaded').forEach(el => {
+                el.classList.remove('animate-loaded', 'chart-loaded', 'advanced-loaded', 'ui-loaded');
+                el.style.opacity = '0.5';
+            });
+
+            // Reinitialize lazy loading
+            this.initLazyLoading();
         }
     }
 }
