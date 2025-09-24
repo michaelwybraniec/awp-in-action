@@ -1038,6 +1038,16 @@
                                     <span x-show="progressiveDisclosure.userOverride">M</span>
                                 </span>
                             </button>
+                            
+                            <!-- Production Monitoring Toggle -->
+                            <button @click="toggleProductionDashboard()" 
+                                    class="text-xs px-2 py-1 rounded bg-green-100 text-green-700 hover:bg-green-200 transition-colors duration-200"
+                                    :class="{ 'bg-green-200': productionMonitoring.enabled }">
+                                <span class="flex items-center space-x-1">
+                                    <span>📈</span>
+                                    <span x-show="productionMonitoring.enabled">P</span>
+                                </span>
+                            </button>
                         </div>
 
                         <!-- Mobile Menu Button -->
@@ -2374,6 +2384,11 @@
     <script src="optimization-validator.js"></script>
     <script src="browser-compatibility-tester.js"></script>
     <script src="mobile-device-tester.js"></script>
+    
+    <!-- Production Monitoring (Task 7.2) -->
+    <script src="production-monitor.js"></script>
+    <script src="performance-dashboard.js"></script>
+    <script src="mock-api.js"></script>
 </body>
 </html>
                                         </div>
@@ -3075,5 +3090,10 @@
     <script src="optimization-validator.js"></script>
     <script src="browser-compatibility-tester.js"></script>
     <script src="mobile-device-tester.js"></script>
+    
+    <!-- Production Monitoring (Task 7.2) -->
+    <script src="production-monitor.js"></script>
+    <script src="performance-dashboard.js"></script>
+    <script src="mock-api.js"></script>
 </body>
 </html>

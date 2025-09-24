@@ -163,6 +163,26 @@ function app() {
             }
         },
 
+        // Production monitoring (Task 7.2)
+        productionMonitoring: {
+            enabled: false,
+            monitor: null,
+            dashboard: null,
+            metrics: {
+                webVitals: {},
+                performanceScore: 0,
+                errorCount: 0,
+                sessionDuration: 0,
+                lastUpdate: null
+            },
+            preferences: {
+                showDashboard: false,
+                enableAlerts: true,
+                enableCharts: true,
+                updateInterval: 5000
+            }
+        },
+
         // Code splitting state (Task 4.1)
         loadedModules: {
             essential: false,
@@ -418,6 +438,15 @@ function app() {
                 this.loadProgressiveDisclosureSettings();
                 this.autoAdjustProgressiveDisclosure();
                 this.applyProgressiveDisclosure();
+                
+                // Initialize production monitoring (Task 7.2)
+                this.loadProductionMonitoringSettings();
+                this.initProductionMonitoring();
+                
+                // Start metrics updates
+                setInterval(() => {
+                    this.updateProductionMetrics();
+                }, 10000); // Update every 10 seconds
                 
                 // Show initial feedback (Task 6.3)
                 setTimeout(() => {
@@ -4101,6 +4130,121 @@ function app() {
                 autoAdjust: this.progressiveDisclosure.autoAdjust,
                 userOverride: this.progressiveDisclosure.userOverride
             };
+        },
+
+        // Production monitoring management (Task 7.2)
+        initProductionMonitoring() {
+            // Check if we're in production
+            const isProduction = this.detectProductionEnvironment();
+            
+            if (isProduction && window.ProductionMonitor) {
+                this.productionMonitoring.enabled = true;
+                this.productionMonitoring.monitor = new window.ProductionMonitor({
+                    endpoint: '/api/metrics',
+                    enableWebVitals: true,
+                    enableResourceTiming: true,
+                    enableErrorTracking: true,
+                    enableCustomMetrics: true
+                });
+                
+                // Initialize dashboard if enabled
+                if (this.productionMonitoring.preferences.showDashboard && window.PerformanceDashboard) {
+                    this.productionMonitoring.dashboard = new window.PerformanceDashboard(
+                        this.productionMonitoring.monitor,
+                        {
+                            enableCharts: this.productionMonitoring.preferences.enableCharts,
+                            enableAlerts: this.productionMonitoring.preferences.enableAlerts,
+                            updateInterval: this.productionMonitoring.preferences.updateInterval
+                        }
+                    );
+                }
+                
+                this.showFeedback('📊 Production monitoring initialized', 'success', 3000);
+            } else {
+                console.log('Production monitoring not available in development');
+            }
+        },
+
+        detectProductionEnvironment() {
+            return window.location.hostname !== 'localhost' && 
+                   !window.location.hostname.includes('127.0.0.1') &&
+                   !window.location.hostname.includes('dev') &&
+                   !window.location.hostname.includes('staging');
+        },
+
+        toggleProductionDashboard() {
+            if (this.productionMonitoring.dashboard) {
+                this.productionMonitoring.dashboard.toggle();
+                this.productionMonitoring.preferences.showDashboard = this.productionMonitoring.dashboard.isVisible;
+            } else if (this.productionMonitoring.enabled && window.PerformanceDashboard) {
+                this.productionMonitoring.dashboard = new window.PerformanceDashboard(
+                    this.productionMonitoring.monitor,
+                    {
+                        enableCharts: this.productionMonitoring.preferences.enableCharts,
+                        enableAlerts: this.productionMonitoring.preferences.enableAlerts,
+                        updateInterval: this.productionMonitoring.preferences.updateInterval
+                    }
+                );
+                this.productionMonitoring.dashboard.show();
+                this.productionMonitoring.preferences.showDashboard = true;
+            } else {
+                this.showFeedback('⚠️ Production monitoring not available', 'warning', 3000);
+            }
+        },
+
+        updateProductionMetrics() {
+            if (this.productionMonitoring.enabled && this.productionMonitoring.monitor) {
+                const summary = this.productionMonitoring.monitor.getMetricsSummary();
+                const webVitals = this.productionMonitoring.monitor.getWebVitalsSummary();
+                const score = this.productionMonitoring.monitor.getPerformanceScore();
+                
+                this.productionMonitoring.metrics = {
+                    webVitals: webVitals,
+                    performanceScore: score,
+                    errorCount: summary.errors,
+                    sessionDuration: summary.duration,
+                    lastUpdate: Date.now()
+                };
+            }
+        },
+
+        getProductionMetrics() {
+            return this.productionMonitoring.metrics;
+        },
+
+        setProductionMonitoringPreference(preference, value) {
+            this.productionMonitoring.preferences[preference] = value;
+            
+            if (preference === 'showDashboard' && value && this.productionMonitoring.enabled) {
+                this.toggleProductionDashboard();
+            }
+            
+            this.showFeedback(`📊 ${preference} preference updated`, 'info', 3000);
+        },
+
+        saveProductionMonitoringSettings() {
+            const monitoringData = {
+                preferences: this.productionMonitoring.preferences,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('production-monitoring-settings', JSON.stringify(monitoringData));
+            this.showFeedback('📊 Production monitoring settings saved', 'success', 3000);
+        },
+
+        loadProductionMonitoringSettings() {
+            const savedSettings = localStorage.getItem('production-monitoring-settings');
+            if (savedSettings) {
+                try {
+                    const monitoringData = JSON.parse(savedSettings);
+                    this.productionMonitoring.preferences = { 
+                        ...this.productionMonitoring.preferences, 
+                        ...monitoringData.preferences 
+                    };
+                } catch (error) {
+                    console.error('Failed to load production monitoring settings:', error);
+                }
+            }
         }
     }
 }
