@@ -84,6 +84,36 @@ function app() {
         currentBundleConfig: null,
         bundleSize: 0,
 
+        // Resource hints state (Task 4.5)
+        resourceHints: {
+            slow: {
+                preloadCritical: true,
+                preloadCore: false,
+                prefetchNext: false,
+                prefetchImages: false,
+                maxPreloadSize: 10 * 1024, // 10KB
+                preloadDelay: 0 // Immediate
+            },
+            medium: {
+                preloadCritical: true,
+                preloadCore: true,
+                prefetchNext: false,
+                prefetchImages: true,
+                maxPreloadSize: 50 * 1024, // 50KB
+                preloadDelay: 100 // 100ms delay
+            },
+            fast: {
+                preloadCritical: true,
+                preloadCore: true,
+                prefetchNext: true,
+                prefetchImages: true,
+                maxPreloadSize: 200 * 1024, // 200KB
+                preloadDelay: 500 // 500ms delay
+            }
+        },
+        currentResourceHintConfig: null,
+        preloadedResources: new Set(),
+
         // Super-efficient speed detection configuration (3G optimized)
         speedTestConfig: {
             testSizes: [256, 512], // Minimal sizes for 3G
@@ -210,6 +240,9 @@ function app() {
                 
                 // Initialize bundle optimization (Task 4.4)
                 this.initBundleOptimization();
+                
+                // Initialize resource hints (Task 4.5)
+                this.initResourceHints();
             }, 0);
         },
 
@@ -1713,6 +1746,9 @@ function app() {
             // Reset and reinitialize bundle optimization for new connection speed (Task 4.4)
             this.resetBundleOptimization();
             
+            // Reset and reinitialize resource hints for new connection speed (Task 4.5)
+            this.resetResourceHints();
+            
             console.log(`Connection simulated as ${speed}`);
         },
 
@@ -2435,6 +2471,202 @@ function app() {
             
             // Reinitialize bundle optimization
             this.initBundleOptimization();
+        },
+
+        // Resource hints implementation (Task 4.5)
+        initResourceHints() {
+            // Set resource hint configuration based on connection speed
+            this.setResourceHintConfiguration();
+            
+            // Apply resource hints based on configuration
+            this.applyResourceHints();
+            
+            // Setup prefetching for next page resources
+            this.setupPrefetching();
+            
+            console.log('Resource hints initialized');
+        },
+
+        // Set resource hint configuration based on connection speed
+        setResourceHintConfiguration() {
+            let configKey = 'medium'; // Default
+            
+            if (this.isSlowConnection) {
+                configKey = 'slow';
+            } else if (this.isFastConnection) {
+                configKey = 'fast';
+            }
+            
+            this.currentResourceHintConfig = this.resourceHints[configKey];
+            console.log(`Resource hint configuration set to: ${configKey}`);
+        },
+
+        // Apply resource hints based on configuration
+        applyResourceHints() {
+            const config = this.currentResourceHintConfig;
+            
+            // Preload critical resources
+            if (config.preloadCritical) {
+                this.preloadCriticalResources();
+            }
+            
+            // Preload core resources
+            if (config.preloadCore) {
+                setTimeout(() => {
+                    this.preloadCoreResources();
+                }, config.preloadDelay);
+            }
+            
+            // Prefetch images
+            if (config.prefetchImages) {
+                setTimeout(() => {
+                    this.prefetchImages();
+                }, config.preloadDelay + 200);
+            }
+        },
+
+        // Preload critical resources
+        preloadCriticalResources() {
+            const criticalResources = [
+                { href: '/styles.css', as: 'style' },
+                { href: '/app.js', as: 'script' }
+            ];
+            
+            criticalResources.forEach(resource => {
+                this.addPreloadLink(resource.href, resource.as);
+            });
+        },
+
+        // Preload core resources
+        preloadCoreResources() {
+            const coreResources = [
+                { href: '/core-modules.js', as: 'script' },
+                { href: '/core-styles.css', as: 'style' }
+            ];
+            
+            coreResources.forEach(resource => {
+                if (this.shouldPreloadResource(resource.href)) {
+                    this.addPreloadLink(resource.href, resource.as);
+                }
+            });
+        },
+
+        // Prefetch images
+        prefetchImages() {
+            const images = [
+                '/images/hero-bg.jpg',
+                '/images/logo.png',
+                '/images/feature-icons.svg'
+            ];
+            
+            images.forEach(image => {
+                if (this.shouldPreloadResource(image)) {
+                    this.addPrefetchLink(image, 'image');
+                }
+            });
+        },
+
+        // Add preload link to document head
+        addPreloadLink(href, as) {
+            if (this.preloadedResources.has(href)) {
+                return; // Already preloaded
+            }
+            
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            link.href = href;
+            link.as = as;
+            
+            if (as === 'script') {
+                link.crossOrigin = 'anonymous';
+            }
+            
+            document.head.appendChild(link);
+            this.preloadedResources.add(href);
+            
+            console.log(`Preloaded resource: ${href}`);
+        },
+
+        // Add prefetch link to document head
+        addPrefetchLink(href, as) {
+            if (this.preloadedResources.has(href)) {
+                return; // Already prefetched
+            }
+            
+            const link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.href = href;
+            link.as = as;
+            
+            document.head.appendChild(link);
+            this.preloadedResources.add(href);
+            
+            console.log(`Prefetched resource: ${href}`);
+        },
+
+        // Check if resource should be preloaded based on size limits
+        shouldPreloadResource(href) {
+            // Simulate size check - in real implementation, you'd check actual file sizes
+            const estimatedSize = this.estimateResourceSize(href);
+            return estimatedSize <= this.currentResourceHintConfig.maxPreloadSize;
+        },
+
+        // Estimate resource size (simulation)
+        estimateResourceSize(href) {
+            if (href.endsWith('.css')) return 5 * 1024; // 5KB
+            if (href.endsWith('.js')) return 15 * 1024; // 15KB
+            if (href.endsWith('.jpg') || href.endsWith('.png')) return 25 * 1024; // 25KB
+            if (href.endsWith('.svg')) return 2 * 1024; // 2KB
+            return 10 * 1024; // Default 10KB
+        },
+
+        // Setup prefetching for next page resources
+        setupPrefetching() {
+            const config = this.currentResourceHintConfig;
+            
+            if (!config.prefetchNext) {
+                return;
+            }
+            
+            // Prefetch likely next page resources
+            const nextPageResources = [
+                '/dashboard.html',
+                '/settings.html',
+                '/about.html'
+            ];
+            
+            nextPageResources.forEach(resource => {
+                setTimeout(() => {
+                    this.addPrefetchLink(resource, 'document');
+                }, config.preloadDelay + 1000);
+            });
+        },
+
+        // Remove existing resource hints
+        removeResourceHints() {
+            // Remove preload links
+            document.querySelectorAll('link[rel="preload"]').forEach(link => {
+                link.remove();
+            });
+            
+            // Remove prefetch links
+            document.querySelectorAll('link[rel="prefetch"]').forEach(link => {
+                link.remove();
+            });
+            
+            // Clear preloaded resources set
+            this.preloadedResources.clear();
+            
+            console.log('Resource hints removed');
+        },
+
+        // Reset resource hints
+        resetResourceHints() {
+            // Remove existing hints
+            this.removeResourceHints();
+            
+            // Reinitialize with new configuration
+            this.initResourceHints();
         }
     }
 }
