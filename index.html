@@ -463,18 +463,19 @@
             box-shadow: 0 8px 20px rgba(0,0,0,0.2);
         }
         
-        /* Dynamic 4x Flexible Grid System */
+        /* Dynamic 4x Flexible Grid System - Mobile First */
         .dynamic-grid-4x {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1.5rem;
+            grid-template-columns: 1fr; /* Mobile first: single column */
+            gap: 1rem;
             min-height: 100vh;
+            padding: 1rem;
         }
         
         .grid-column {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+                gap: 1.5rem;
         }
         
         .grid-item {
@@ -491,30 +492,52 @@
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
         
-        /* Responsive Grid Behavior */
-        @media (max-width: 1400px) {
+        /* Responsive Grid Behavior - Mobile First Approach */
+        
+        /* Small tablets and large phones */
+        @media (min-width: 640px) {
             .dynamic-grid-4x {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 1.25rem;
-            }
-            
-            .premium-visual-grid {
                 grid-template-columns: repeat(2, 1fr);
-                grid-template-rows: repeat(5, 1fr);
-                gap: 1.5rem;
-                min-height: 600px;
+                gap: 1.25rem;
+                padding: 1.25rem;
             }
         }
         
-        @media (max-width: 1200px) {
+        /* Tablets */
+        @media (min-width: 768px) {
             .dynamic-grid-4x {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 1rem;
+                gap: 1.5rem;
+                padding: 1.5rem;
             }
-            
-            .grid-3x3 {
-                grid-template-columns: repeat(2, 1fr);
-                grid-template-rows: repeat(5, 1fr);
+        }
+        
+        /* Small desktops */
+        @media (min-width: 1024px) {
+            .dynamic-grid-4x {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+                padding: 1.5rem;
+            }
+        }
+        
+        /* Large desktops */
+        @media (min-width: 1280px) {
+            .dynamic-grid-4x {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.5rem;
+                padding: 2rem;
+            }
+        }
+        
+        /* Extra large screens */
+        @media (min-width: 1536px) {
+            .dynamic-grid-4x {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 2rem;
+                padding: 2rem;
+                max-width: 1600px;
+                margin: 0 auto;
             }
         }
         
@@ -591,6 +614,138 @@
             .footer { 
                 flex-shrink: 0;
                 margin-top: auto;
+            }
+            
+            /* Enhanced mobile grid improvements */
+            .dynamic-grid-4x {
+                padding: 0.5rem;
+            }
+            
+            .grid-item {
+                min-height: 200px;
+                padding: 1rem;
+            }
+            
+            .component-content {
+                padding: 1rem;
+            }
+            
+            .component-title {
+                font-size: 1.5rem;
+            }
+            
+            .component-description {
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Enhanced mobile responsiveness for smaller phones */
+        @media (max-width: 480px) {
+            .dynamic-grid-4x {
+                gap: 0.75rem;
+                padding: 0.25rem;
+            }
+            
+            .grid-item {
+                min-height: 180px;
+                padding: 0.75rem;
+            }
+            
+            .component-content {
+                padding: 0.75rem;
+            }
+            
+            .component-title {
+                font-size: 1.25rem;
+            }
+            
+            .component-description {
+                font-size: 0.85rem;
+            }
+            
+            .component-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            
+            .header {
+                padding: 0.5rem 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Ultra-small mobile devices */
+        @media (max-width: 360px) {
+            .dynamic-grid-4x {
+                gap: 0.5rem;
+                padding: 0.125rem;
+            }
+            
+            .grid-item {
+                min-height: 160px;
+                padding: 0.5rem;
+            }
+            
+            .component-content {
+                padding: 0.5rem;
+            }
+            
+            .component-title {
+                font-size: 1.1rem;
+            }
+            
+            .component-description {
+                font-size: 0.8rem;
+            }
+            
+            .component-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .header {
+                padding: 0.25rem 0.5rem;
+            }
+            
+            .header h1 {
+                font-size: 1.25rem;
+            }
+        }
+        
+        /* Touch-friendly improvements for mobile */
+        @media (max-width: 768px) {
+            /* Make buttons and interactive elements touch-friendly */
+            button, .btn, .grid-item {
+                min-height: 44px; /* Apple's recommended touch target size */
+                min-width: 44px;
+            }
+            
+            /* Improve touch scrolling */
+            .dynamic-grid-4x {
+                -webkit-overflow-scrolling: touch;
+                scroll-behavior: smooth;
+            }
+            
+            /* Better spacing for touch */
+            .grid-item {
+                margin-bottom: 0.5rem;
+            }
+            
+            /* Improve text readability on mobile */
+            body {
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
+            }
+            
+            /* Better focus indicators for accessibility */
+            button:focus, .btn:focus, .grid-item:focus {
+                outline: 2px solid #3b82f6;
+                outline-offset: 2px;
             }
         }
 
