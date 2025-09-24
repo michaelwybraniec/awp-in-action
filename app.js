@@ -17,6 +17,24 @@ function app() {
         mobileMenuOpen: false,
         lightweightMode: false,
         statusPanelOpen: false,
+        
+        // Loading states (Task 6.2)
+        loadingStates: {
+            initial: false,
+            optimization: false,
+            features: false,
+            content: false,
+            images: false,
+            animations: false,
+            charts: false,
+            modules: false
+        },
+        loadingProgress: {
+            current: 0,
+            total: 0,
+            percentage: 0,
+            stage: 'initializing'
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -255,6 +273,9 @@ function app() {
                 
                 // Initialize service worker (Task 4.6)
                 this.initServiceWorker();
+                
+                // Start loading sequence (Task 6.2)
+                this.startLoadingSequence();
             }, 0);
         },
 
@@ -1764,6 +1785,10 @@ function app() {
             // Reset and reinitialize service worker for new connection speed (Task 4.6)
             this.resetServiceWorker();
             
+            // Reset and restart loading sequence for new connection speed (Task 6.2)
+            this.resetLoadingStates();
+            this.startLoadingSequence();
+            
             console.log(`Connection simulated as ${speed}`);
         },
 
@@ -3063,6 +3088,116 @@ function app() {
         // Toggle status panel (Task 6.1)
         toggleStatusPanel() {
             this.statusPanelOpen = !this.statusPanelOpen;
+        },
+
+        // Loading state management (Task 6.2)
+        setLoadingState(state, isLoading) {
+            this.loadingStates[state] = isLoading;
+            this.updateLoadingProgress();
+        },
+
+        updateLoadingProgress() {
+            const states = Object.values(this.loadingStates);
+            const total = states.length;
+            const current = states.filter(state => state).length;
+            this.loadingProgress.current = current;
+            this.loadingProgress.total = total;
+            this.loadingProgress.percentage = Math.round((current / total) * 100);
+            
+            // Determine current stage
+            if (this.loadingStates.initial) {
+                this.loadingProgress.stage = 'initializing';
+            } else if (this.loadingStates.optimization) {
+                this.loadingProgress.stage = 'optimizing';
+            } else if (this.loadingStates.features) {
+                this.loadingProgress.stage = 'loading features';
+            } else if (this.loadingStates.content) {
+                this.loadingProgress.stage = 'loading content';
+            } else if (this.loadingStates.images) {
+                this.loadingProgress.stage = 'loading images';
+            } else if (this.loadingStates.animations) {
+                this.loadingProgress.stage = 'loading animations';
+            } else if (this.loadingStates.charts) {
+                this.loadingProgress.stage = 'loading charts';
+            } else if (this.loadingStates.modules) {
+                this.loadingProgress.stage = 'loading modules';
+            } else {
+                this.loadingProgress.stage = 'complete';
+            }
+        },
+
+        // Start loading sequence based on connection speed
+        startLoadingSequence() {
+            this.setLoadingState('initial', true);
+            
+            // Simulate loading based on connection speed
+            const loadingDelay = this.isSlowConnection ? 2000 : this.isMediumConnection ? 1000 : 500;
+            
+            setTimeout(() => {
+                this.setLoadingState('initial', false);
+                this.setLoadingState('optimization', true);
+                
+                setTimeout(() => {
+                    this.setLoadingState('optimization', false);
+                    this.setLoadingState('features', true);
+                    
+                    setTimeout(() => {
+                        this.setLoadingState('features', false);
+                        this.setLoadingState('content', true);
+                        
+                        setTimeout(() => {
+                            this.setLoadingState('content', false);
+                            
+                            // Load additional features based on connection speed
+                            if (!this.isSlowConnection) {
+                                this.setLoadingState('images', true);
+                                setTimeout(() => {
+                                    this.setLoadingState('images', false);
+                                    
+                                    if (this.isFastConnection) {
+                                        this.setLoadingState('animations', true);
+                                        setTimeout(() => {
+                                            this.setLoadingState('animations', false);
+                                            
+                                            this.setLoadingState('charts', true);
+                                            setTimeout(() => {
+                                                this.setLoadingState('charts', false);
+                                                this.setLoadingState('modules', true);
+                                                
+                                                setTimeout(() => {
+                                                    this.setLoadingState('modules', false);
+                                                }, 500);
+                                            }, 800);
+                                        }, 600);
+                                    }
+                                }, 1000);
+                            }
+                        }, 800);
+                    }, 600);
+                }, 400);
+            }, loadingDelay);
+        },
+
+        // Get loading state for UI display
+        getLoadingState() {
+            return {
+                isLoading: Object.values(this.loadingStates).some(state => state),
+                progress: this.loadingProgress,
+                currentStage: this.loadingProgress.stage
+            };
+        },
+
+        // Reset all loading states
+        resetLoadingStates() {
+            Object.keys(this.loadingStates).forEach(key => {
+                this.loadingStates[key] = false;
+            });
+            this.loadingProgress = {
+                current: 0,
+                total: 0,
+                percentage: 0,
+                stage: 'initializing'
+            };
         }
     }
 }

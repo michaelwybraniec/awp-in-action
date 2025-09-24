@@ -692,6 +692,37 @@
             animation: fadeIn 0.4s ease-out;
         }
 
+        /* Loading states (Task 6.2) */
+        .component-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            min-height: 120px;
+        }
+        
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        .loading-text {
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -778,22 +809,22 @@
                             <!-- Connection Speed Indicator -->
                             <div class="flex items-center space-x-2 bg-gray-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors duration-200"
                                  @click="statusPanelOpen = !statusPanelOpen">
-                                <div class="connection-indicator" 
-                                     :class="{
-                                         'slow': isSlowConnection,
-                                         'medium': isMediumConnection,
-                                         'fast': isFastConnection,
-                                         'unknown': !isSlowConnection && !isMediumConnection && !isFastConnection
-                                     }"
-                                     :title="connectionStatus.text"
-                                     x-transition:enter="transition ease-out duration-300"
-                                     x-transition:enter-start="opacity-0 scale-75"
-                                     x-transition:enter-end="opacity-100 scale-100"></div>
-                                <span class="text-sm text-gray-600 font-medium" 
-                                      x-text="connectionStatus.text"
-                                      x-transition:enter="transition ease-out duration-300"
-                                      x-transition:enter-start="opacity-0 translate-x-2"
-                                      x-transition:enter-end="opacity-100 translate-x-0"></span>
+                            <div class="connection-indicator" 
+                                 :class="{
+                                     'slow': isSlowConnection,
+                                     'medium': isMediumConnection,
+                                     'fast': isFastConnection,
+                                     'unknown': !isSlowConnection && !isMediumConnection && !isFastConnection
+                                 }"
+                                 :title="connectionStatus.text"
+                                 x-transition:enter="transition ease-out duration-300"
+                                 x-transition:enter-start="opacity-0 scale-75"
+                                 x-transition:enter-end="opacity-100 scale-100"></div>
+                            <span class="text-sm text-gray-600 font-medium" 
+                                  x-text="connectionStatus.text"
+                                  x-transition:enter="transition ease-out duration-300"
+                                  x-transition:enter-start="opacity-0 translate-x-2"
+                                  x-transition:enter-end="opacity-100 translate-x-0"></span>
                                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
@@ -985,6 +1016,89 @@
                                 class="flex-1 text-xs px-2 py-1 bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors">
                             4G Test
                         </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Loading Overlay -->
+        <div x-show="getLoadingState().isLoading" 
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex items-center justify-center">
+            <div class="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full mx-4">
+                <!-- Loading Header -->
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-blue-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Optimizing for Your Connection</h3>
+                    <p class="text-sm text-gray-600" x-text="getLoadingState().currentStage"></p>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm text-gray-600 mb-2">
+                        <span>Progress</span>
+                        <span x-text="getLoadingState().progress.percentage + '%'"></span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="bg-blue-600 h-3 rounded-full transition-all duration-500 ease-out" 
+                             :style="'width: ' + getLoadingState().progress.percentage + '%'"></div>
+                    </div>
+                </div>
+
+                <!-- Loading Stages -->
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-3" :class="loadingStates.initial ? 'text-blue-600' : 'text-gray-400'">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.initial ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Initializing app</span>
+                    </div>
+                    <div class="flex items-center space-x-3" :class="loadingStates.optimization ? 'text-blue-600' : 'text-gray-400'">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.optimization ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Applying optimizations</span>
+                    </div>
+                    <div class="flex items-center space-x-3" :class="loadingStates.features ? 'text-blue-600' : 'text-gray-400'">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.features ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Loading features</span>
+                    </div>
+                    <div class="flex items-center space-x-3" :class="loadingStates.content ? 'text-blue-600' : 'text-gray-400'">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.content ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Loading content</span>
+                    </div>
+                    <div class="flex items-center space-x-3" :class="loadingStates.images ? 'text-blue-600' : 'text-gray-400'" x-show="!isSlowConnection">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.images ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Loading images</span>
+                    </div>
+                    <div class="flex items-center space-x-3" :class="loadingStates.animations ? 'text-blue-600' : 'text-gray-400'" x-show="isFastConnection">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.animations ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Loading animations</span>
+                    </div>
+                    <div class="flex items-center space-x-3" :class="loadingStates.charts ? 'text-blue-600' : 'text-gray-400'" x-show="isFastConnection">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.charts ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Loading charts</span>
+                    </div>
+                    <div class="flex items-center space-x-3" :class="loadingStates.modules ? 'text-blue-600' : 'text-gray-400'" x-show="isFastConnection">
+                        <div class="w-2 h-2 rounded-full" :class="loadingStates.modules ? 'bg-blue-600 animate-pulse' : 'bg-gray-300'"></div>
+                        <span class="text-sm">Loading modules</span>
+                    </div>
+                </div>
+
+                <!-- Connection Info -->
+                <div class="mt-6 pt-4 border-t border-gray-200">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-600">Connection:</span>
+                        <span class="font-medium" x-text="connectionStatus.text"></span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm mt-1">
+                        <span class="text-gray-600">Optimization:</span>
+                        <span class="font-medium" x-text="optimizationLevel + ' Mode'"></span>
                     </div>
                 </div>
             </div>
@@ -1644,7 +1758,21 @@
                                     <h3 class="component-title">Image Gallery</h3>
                                     <p class="component-description">High Quality - Images automatically adjust quality based on your connection speed.</p>
                                 </div>
-                                <div class="component-visual">
+                                
+                                <!-- Loading State for Images -->
+                                <div x-show="loadingStates.images" 
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0"
+                                     x-transition:enter-end="opacity-100"
+                                     class="component-loading">
+                                    <div class="loading-spinner"></div>
+                                    <p class="loading-text">Loading images...</p>
+                                </div>
+                                
+                                <div class="component-visual" x-show="!loadingStates.images"
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0"
+                                     x-transition:enter-end="opacity-100">
                                     <div class="chart-container">
                                         <div class="chart-bar" style="left: 15%; width: 20%; --bar-height: 40%;"></div>
                                         <div class="chart-bar" style="left: 40%; width: 20%; --bar-height: 70%;"></div>
@@ -1677,7 +1805,21 @@
                                     <h3 class="component-title">Animations</h3>
                                     <p class="component-description">🚀 Full animations enabled</p>
                                 </div>
-                                <div class="component-visual">
+                                
+                                <!-- Loading State for Animations -->
+                                <div x-show="loadingStates.animations" 
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0"
+                                     x-transition:enter-end="opacity-100"
+                                     class="component-loading">
+                                    <div class="loading-spinner"></div>
+                                    <p class="loading-text">Loading animations...</p>
+                                </div>
+                                
+                                <div class="component-visual" x-show="!loadingStates.animations"
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0"
+                                     x-transition:enter-end="opacity-100">
                                     <div class="progress-ring">
                                         <svg>
                                             <circle cx="40" cy="40" r="32"></circle>
@@ -1712,7 +1854,21 @@
                                     <h3 class="component-title">Content Loading</h3>
                                     <p class="component-description">Essential Content - Always loaded regardless of connection speed.</p>
                                 </div>
-                                <div class="component-visual">
+                                
+                                <!-- Loading State for Content -->
+                                <div x-show="loadingStates.content" 
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0"
+                                     x-transition:enter-end="opacity-100"
+                                     class="component-loading">
+                                    <div class="loading-spinner"></div>
+                                    <p class="loading-text">Loading content...</p>
+                                </div>
+                                
+                                <div class="component-visual" x-show="!loadingStates.content"
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0"
+                                     x-transition:enter-end="opacity-100">
                                     <div class="data-grid">
                                         <div class="data-cell">Essential</div>
                                         <div class="data-cell">Enhanced</div>
