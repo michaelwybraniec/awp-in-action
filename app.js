@@ -163,45 +163,7 @@ function app() {
         },
 
         // Production monitoring (Task 7.2)
-        productionMonitoring: {
-            enabled: false,
-            monitor: null,
-            dashboard: null,
-            metrics: {
-                webVitals: {},
-                performanceScore: 0,
-                errorCount: 0,
-                sessionDuration: 0,
-                lastUpdate: null
-            },
-            preferences: {
-                showDashboard: false,
-                enableAlerts: true,
-                enableCharts: true,
-                updateInterval: 5000
-            }
-        },
 
-        // Optimization analytics (Task 7.4)
-        optimizationAnalytics: {
-            enabled: false,
-            analytics: null,
-            dashboard: null,
-            metrics: {
-                effectiveness: {},
-                userEngagement: {},
-                conversionRate: {},
-                optimizationImpact: {}
-            },
-            preferences: {
-                showDashboard: false,
-                enableRealTimeAnalytics: true,
-                enableUserBehaviorTracking: true,
-                enableOptimizationEffectiveness: true,
-                enableA_BTesting: true,
-                updateInterval: 10000
-            }
-        },
 
         // Help system (Task 7.6)
         helpSystem: {
@@ -216,12 +178,6 @@ function app() {
             }
         },
         
-        // Advanced analytics (AWP Next)
-        advancedAnalytics: {
-            enabled: false,
-            monitor: null,
-            dashboard: null
-        },
         
         // Mobile enhancements
         isMobile: false,
@@ -242,23 +198,8 @@ function app() {
         optimizationAnalyticsDashboardOpen: false,
         helpSystemOpen: false,
         headerMenuOpen: false,
-        testingPanelOpen: false, // Side panel for testing tools
         
-        // Testing sections state - all hidden by default
-        testingSections: {
-            speedSimulator: false,
-            optimizationValidator: false,
-            networkTester: false,
-            mobileDeviceTester: false,
-            browserCompatibility: false
-        },
         
-        // Advanced caching system (AWP Next)
-        advancedCaching: {
-            enabled: false,
-            system: null,
-            stats: null
-        },
         
         // Automated testing framework (AWP Next)
         automatedTesting: {
@@ -512,8 +453,12 @@ function app() {
                 // Initialize resource hints (Task 4.5)
                 this.initResourceHints();
                 
-                // Initialize service worker (Task 4.6)
+                // Initialize service worker only in production to avoid dev caching issues
+                if (typeof __IS_PRODUCTION__ !== 'undefined' && __IS_PRODUCTION__) {
                 this.initServiceWorker();
+                } else {
+                    this.unregisterServiceWorkersInDev();
+                }
                 
                 // Start loading sequence (Task 6.2) - DISABLED to prevent modal
                 // this.startLoadingSequence();
@@ -533,35 +478,18 @@ function app() {
                 this.autoAdjustProgressiveDisclosure();
                 this.applyProgressiveDisclosure();
                 
-                // Initialize production monitoring (Task 7.2)
-                this.loadProductionMonitoringSettings();
-                this.initProductionMonitoring();
-                
-                // Initialize optimization analytics (Task 7.4)
-                this.loadOptimizationAnalyticsSettings();
-                this.initOptimizationAnalytics();
+                // Removed production monitoring and optimization analytics per AWP simplification
                 
                 // Initialize help system (Task 7.6)
                 this.loadHelpSystemSettings();
                 this.initHelpSystem();
                 
-                // Initialize advanced analytics (AWP Next)
-                this.initAdvancedAnalytics();
                 
                 // Initialize advanced caching system (AWP Next)
-                this.initAdvancedCaching();
                 
-                // Initialize automated testing framework (AWP Next)
-                this.initAutomatedTesting();
+                // Removed automated testing and enhanced deployment (out of scope)
                 
-                // Initialize enhanced deployment pipeline (AWP Next)
-                this.initEnhancedDeployment();
-                
-                // Start metrics updates
-                setInterval(() => {
-                    this.updateProductionMetrics();
-                    this.updateOptimizationAnalytics();
-                }, 10000); // Update every 10 seconds
+                // Removed production metrics interval
                 
                 // Show initial feedback (Task 6.3)
                 setTimeout(() => {
@@ -2112,6 +2040,12 @@ function app() {
             }
         },
 
+        // Test connection speed (public method for UI buttons)
+        async testConnectionSpeed() {
+            console.log('Manual speed test triggered...');
+            await this.runSpeedTest();
+        },
+
         // Code splitting based on connection speed (Task 4.1)
         async loadCodeForConnectionSpeed(speed) {
             try {
@@ -2870,7 +2804,7 @@ function app() {
         // Preload critical resources
         preloadCriticalResources() {
             const criticalResources = [
-                { href: '/styles.css', as: 'style' },
+                { href: '/styles.css', as: 'style', crossorigin: '' },
                 { href: '/app.js', as: 'script' }
             ];
             
@@ -2881,16 +2815,7 @@ function app() {
 
         // Preload core resources
         preloadCoreResources() {
-            const coreResources = [
-                { href: '/core-modules.js', as: 'script' },
-                { href: '/core-styles.css', as: 'style' }
-            ];
-            
-            coreResources.forEach(resource => {
-                if (this.shouldPreloadResource(resource.href)) {
-                    this.addPreloadLink(resource.href, resource.as);
-                }
-            });
+            // No additional core resources to preload in simplified app
         },
 
         // Prefetch images
@@ -3029,6 +2954,24 @@ function app() {
             this.monitorConnectionStatus();
             
             console.log('Service worker initialized');
+        },
+
+        // Unregister any existing service workers during development to prevent stale caches
+        async unregisterServiceWorkersInDev() {
+            if (!('serviceWorker' in navigator)) return;
+            try {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                for (const reg of regs) {
+                    await reg.unregister();
+                }
+                if (caches && caches.keys) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                console.log('Development mode: unregistered service workers and cleared caches');
+            } catch (e) {
+                console.warn('Failed to unregister service workers in dev:', e);
+            }
         },
 
         // Register service worker
@@ -3401,17 +3344,6 @@ function app() {
             // For now, just show feedback that it's available in the menu
         },
 
-        // Toggle Testing Tools Side Panel
-        toggleTestingPanel() {
-            this.testingPanelOpen = !this.testingPanelOpen;
-            console.log('Testing panel toggled:', this.testingPanelOpen);
-        },
-
-        // Toggle individual testing section
-        toggleTestingSection(sectionName) {
-            this.testingSections[sectionName] = !this.testingSections[sectionName];
-            console.log(`Testing section ${sectionName} toggled:`, this.testingSections[sectionName]);
-        },
 
         // User Analytics methods (Grid Item 4)
         viewUserMetrics() {
@@ -4289,219 +4221,27 @@ function app() {
             };
         },
 
-        // Production monitoring management (Task 7.2)
-        initProductionMonitoring() {
-            // Check if we're in production
-            const isProduction = this.detectProductionEnvironment();
-            
-            if (isProduction && window.ProductionMonitor) {
-                this.productionMonitoring.enabled = true;
-                this.productionMonitoring.monitor = new window.ProductionMonitor({
-                    endpoint: '/api/metrics',
-                    enableWebVitals: true,
-                    enableResourceTiming: true,
-                    enableErrorTracking: true,
-                    enableCustomMetrics: true
-                });
-                
-                // Initialize dashboard if enabled
-                if (this.productionMonitoring.preferences.showDashboard && window.PerformanceDashboard) {
-                    this.productionMonitoring.dashboard = new window.PerformanceDashboard(
-                        this.productionMonitoring.monitor,
-                        {
-                            enableCharts: this.productionMonitoring.preferences.enableCharts,
-                            enableAlerts: this.productionMonitoring.preferences.enableAlerts,
-                            updateInterval: this.productionMonitoring.preferences.updateInterval
-                        }
-                    );
-                }
-                
-                this.showFeedback('📊 Production monitoring initialized', 'success', 3000);
-            } else {
-                console.log('Production monitoring not available in development');
-            }
+        // (Removed production monitoring and optimization analytics methods)
+        // Optimization display methods for simplified grid
+        getOptimizationEmoji() {
+            if (this.isSlowConnection) return '🐌';
+            if (this.isMediumConnection) return '🚀';
+            if (this.isFastConnection) return '⚡';
+            return '❓';
         },
 
-        detectProductionEnvironment() {
-            return window.location.hostname !== 'localhost' && 
-                   !window.location.hostname.includes('127.0.0.1') &&
-                   !window.location.hostname.includes('dev') &&
-                   !window.location.hostname.includes('staging');
+        getOptimizationLevel() {
+            if (this.isSlowConnection) return 'Lightweight Mode';
+            if (this.isMediumConnection) return 'Balanced Mode';
+            if (this.isFastConnection) return 'Full Mode';
+            return 'Unknown';
         },
 
-        toggleProductionDashboard() {
-            if (this.productionMonitoring.dashboard) {
-                this.productionMonitoring.dashboard.toggle();
-                this.productionMonitoring.preferences.showDashboard = this.productionMonitoring.dashboard.isVisible;
-            } else if (this.productionMonitoring.enabled && window.PerformanceDashboard) {
-                this.productionMonitoring.dashboard = new window.PerformanceDashboard(
-                    this.productionMonitoring.monitor,
-                    {
-                        enableCharts: this.productionMonitoring.preferences.enableCharts,
-                        enableAlerts: this.productionMonitoring.preferences.enableAlerts,
-                        updateInterval: this.productionMonitoring.preferences.updateInterval
-                    }
-                );
-                this.productionMonitoring.dashboard.show();
-                this.productionMonitoring.preferences.showDashboard = true;
-            } else {
-                this.showFeedback('⚠️ Production monitoring not available', 'warning', 3000);
-            }
-        },
-
-        updateProductionMetrics() {
-            if (this.productionMonitoring.enabled && this.productionMonitoring.monitor) {
-                const summary = this.productionMonitoring.monitor.getMetricsSummary();
-                const webVitals = this.productionMonitoring.monitor.getWebVitalsSummary();
-                const score = this.productionMonitoring.monitor.getPerformanceScore();
-                
-                this.productionMonitoring.metrics = {
-                    webVitals: webVitals,
-                    performanceScore: score,
-                    errorCount: summary.errors,
-                    sessionDuration: summary.duration,
-                    lastUpdate: Date.now()
-                };
-            }
-        },
-
-        getProductionMetrics() {
-            return this.productionMonitoring.metrics;
-        },
-
-        setProductionMonitoringPreference(preference, value) {
-            this.productionMonitoring.preferences[preference] = value;
-            
-            if (preference === 'showDashboard' && value && this.productionMonitoring.enabled) {
-                this.toggleProductionDashboard();
-            }
-            
-            this.showFeedback(`📊 ${preference} preference updated`, 'info', 3000);
-        },
-
-        saveProductionMonitoringSettings() {
-            const monitoringData = {
-                preferences: this.productionMonitoring.preferences,
-                timestamp: new Date().toISOString()
-            };
-            
-            localStorage.setItem('production-monitoring-settings', JSON.stringify(monitoringData));
-            this.showFeedback('📊 Production monitoring settings saved', 'success', 3000);
-        },
-
-        loadProductionMonitoringSettings() {
-            const savedSettings = localStorage.getItem('production-monitoring-settings');
-            if (savedSettings) {
-                try {
-                    const monitoringData = JSON.parse(savedSettings);
-                    this.productionMonitoring.preferences = { 
-                        ...this.productionMonitoring.preferences, 
-                        ...monitoringData.preferences 
-                    };
-                } catch (error) {
-                    console.error('Failed to load production monitoring settings:', error);
-                }
-            }
-        },
-
-        // Optimization analytics management (Task 7.4)
-        initOptimizationAnalytics() {
-            // Check if we're in production
-            const isProduction = this.detectProductionEnvironment();
-            
-            if (isProduction && window.OptimizationAnalytics) {
-                this.optimizationAnalytics.enabled = true;
-                this.optimizationAnalytics.analytics = new window.OptimizationAnalytics({
-                    endpoint: '/api/analytics',
-                    enableTracking: true,
-                    enableRealTimeAnalytics: this.optimizationAnalytics.preferences.enableRealTimeAnalytics,
-                    enableUserBehaviorTracking: this.optimizationAnalytics.preferences.enableUserBehaviorTracking,
-                    enableOptimizationEffectiveness: this.optimizationAnalytics.preferences.enableOptimizationEffectiveness,
-                    enableA_BTesting: this.optimizationAnalytics.preferences.enableA_BTesting
-                });
-                
-                // Initialize dashboard if enabled
-                if (this.optimizationAnalytics.preferences.showDashboard && window.AnalyticsDashboard) {
-                    this.optimizationAnalytics.dashboard = new window.AnalyticsDashboard(
-                        this.optimizationAnalytics.analytics,
-                        {
-                            enableCharts: true,
-                            enableRealTimeUpdates: true,
-                            enableExport: true,
-                            updateInterval: this.optimizationAnalytics.preferences.updateInterval
-                        }
-                    );
-                }
-                
-                this.showFeedback('📊 Optimization analytics initialized', 'success', 3000);
-            } else {
-                console.log('Optimization analytics not available in development');
-            }
-        },
-
-        toggleOptimizationAnalyticsDashboard() {
-            if (this.optimizationAnalytics.dashboard) {
-                this.optimizationAnalytics.dashboard.toggle();
-                this.optimizationAnalytics.preferences.showDashboard = this.optimizationAnalytics.dashboard.isVisible;
-            } else if (this.optimizationAnalytics.enabled && window.AnalyticsDashboard) {
-                this.optimizationAnalytics.dashboard = new window.AnalyticsDashboard(
-                    this.optimizationAnalytics.analytics,
-                    {
-                        enableCharts: true,
-                        enableRealTimeUpdates: true,
-                        enableExport: true,
-                        updateInterval: this.optimizationAnalytics.preferences.updateInterval
-                    }
-                );
-                this.optimizationAnalytics.dashboard.show();
-                this.optimizationAnalytics.preferences.showDashboard = true;
-            } else {
-                this.showFeedback('⚠️ Optimization analytics not available', 'warning', 3000);
-            }
-        },
-
-        updateOptimizationAnalytics() {
-            if (this.optimizationAnalytics.enabled && this.optimizationAnalytics.analytics) {
-                const summary = this.optimizationAnalytics.analytics.getAnalyticsSummary();
-                const effectiveness = this.optimizationAnalytics.analytics.getOptimizationEffectiveness();
-                
-                this.optimizationAnalytics.metrics = {
-                    effectiveness: effectiveness,
-                    userEngagement: effectiveness.userEngagement,
-                    conversionRate: effectiveness.conversionRate,
-                    optimizationImpact: this.calculateOptimizationImpact(effectiveness)
-                };
-            }
-        },
-
-        calculateOptimizationImpact(effectiveness) {
-            const impact = {
-                connectionSpeed: effectiveness.connectionSpeed,
-                performanceImprovement: this.calculatePerformanceImprovement(effectiveness.performance),
-                engagementImprovement: this.calculateEngagementImprovement(effectiveness.userEngagement),
-                conversionImprovement: this.calculateConversionImprovement(effectiveness.conversionRate),
-                overallImpact: 0
-            };
-            
-            // Calculate overall impact score
-            impact.overallImpact = (
-                impact.performanceImprovement * 0.4 +
-                impact.engagementImprovement * 0.3 +
-                impact.conversionImprovement * 0.3
-            );
-            
-            return impact;
-        },
-
-        calculatePerformanceImprovement(performance) {
-            let score = 100;
-            
-            if (performance.lcp > 2500) score -= 20;
-            if (performance.fid > 100) score -= 20;
-            if (performance.cls > 0.1) score -= 20;
-            if (performance.fcp > 1800) score -= 20;
-            
-            return Math.max(0, score);
+        getOptimizationDescription() {
+            if (this.isSlowConnection) return 'Minimal features, fast loading';
+            if (this.isMediumConnection) return 'Balanced performance and features';
+            if (this.isFastConnection) return 'All features enabled';
+            return 'Detecting connection...';
         },
 
         calculateEngagementImprovement(engagement) {
@@ -4518,44 +4258,9 @@ function app() {
             return Math.min(100, conversion.rate * 10); // Scale conversion rate to 0-100
         },
 
-        getOptimizationAnalytics() {
-            return this.optimizationAnalytics.metrics;
-        },
 
-        setOptimizationAnalyticsPreference(preference, value) {
-            this.optimizationAnalytics.preferences[preference] = value;
-            
-            if (preference === 'showDashboard' && value && this.optimizationAnalytics.enabled) {
-                this.toggleOptimizationAnalyticsDashboard();
-            }
-            
-            this.showFeedback(`📊 ${preference} preference updated`, 'info', 3000);
-        },
 
-        saveOptimizationAnalyticsSettings() {
-            const analyticsData = {
-                preferences: this.optimizationAnalytics.preferences,
-                timestamp: new Date().toISOString()
-            };
-            
-            localStorage.setItem('optimization-analytics-settings', JSON.stringify(analyticsData));
-            this.showFeedback('📊 Optimization analytics settings saved', 'success', 3000);
-        },
 
-        loadOptimizationAnalyticsSettings() {
-            const savedSettings = localStorage.getItem('optimization-analytics-settings');
-            if (savedSettings) {
-                try {
-                    const analyticsData = JSON.parse(savedSettings);
-                    this.optimizationAnalytics.preferences = { 
-                        ...this.optimizationAnalytics.preferences, 
-                        ...analyticsData.preferences 
-                    };
-                } catch (error) {
-                    console.error('Failed to load optimization analytics settings:', error);
-                }
-            }
-        },
 
         // Help system management (Task 7.6)
         initHelpSystem() {
@@ -4655,191 +4360,31 @@ function app() {
             }
         },
         
-        // Advanced analytics management (AWP Next)
-        initAdvancedAnalytics() {
-            if (window.AdvancedPerformanceMonitor && window.AdvancedAnalyticsDashboard) {
-                this.advancedAnalytics.monitor = new window.AdvancedPerformanceMonitor({
-                    enableRealTimeAnalytics: true,
-                    enablePredictiveAnalytics: true,
-                    enablePerformanceInsights: true,
-                    enableUserBehaviorTracking: true,
-                    enableResourceOptimization: true,
-                    enablePerformanceBudget: true
-                });
-                
-                this.advancedAnalytics.dashboard = new window.AdvancedAnalyticsDashboard(this.advancedAnalytics.monitor);
-                
-                this.showFeedback('📈 Advanced analytics initialized', 'success', 3000);
-            } else {
-                console.log('Advanced analytics not available');
-            }
-        },
+        // (Removed advanced analytics management)
         
-        toggleAdvancedAnalytics() {
-            if (this.advancedAnalytics.dashboard) {
-                if (this.advancedAnalytics.enabled) {
-                    this.advancedAnalytics.dashboard.hide();
-                    this.advancedAnalytics.enabled = false;
-                } else {
-                    this.advancedAnalytics.dashboard.show();
-                    this.advancedAnalytics.enabled = true;
-                }
-            } else {
-                this.initAdvancedAnalytics();
-                if (this.advancedAnalytics.dashboard) {
-                    this.advancedAnalytics.dashboard.show();
-                    this.advancedAnalytics.enabled = true;
-                }
-            }
-        },
-        
-        getAdvancedAnalyticsData() {
-            if (this.advancedAnalytics.monitor) {
-                return this.advancedAnalytics.monitor.exportData();
-            }
-            return null;
-        },
         
         // Advanced caching management (AWP Next)
-        initAdvancedCaching() {
-            if (window.AdvancedCachingSystem) {
-                this.advancedCaching.system = new window.AdvancedCachingSystem({
-                    enableIntelligentCaching: true,
-                    enablePredictiveCaching: true,
-                    enableAdaptivePolicies: true,
-                    enableCacheOptimization: true,
-                    enableCacheAnalytics: true
-                });
-                
-                this.advancedCaching.enabled = true;
-                this.showFeedback('🚀 Advanced caching system initialized', 'success', 3000);
-            } else {
-                console.log('Advanced caching system not available');
-            }
-        },
         
-        getAdvancedCachingStats() {
-            if (this.advancedCaching.system) {
-                return this.advancedCaching.system.getStats();
-            }
-            return null;
-        },
         
-        getAdvancedCachingAnalytics() {
-            if (this.advancedCaching.system) {
-                return this.advancedCaching.system.getAnalytics();
-            }
-            return null;
-        },
+        // (Removed automated testing management)
         
-        async clearAdvancedCache() {
-            if (this.advancedCaching.system) {
-                this.advancedCaching.system.clear();
-                this.showFeedback('🗑️ Advanced cache cleared', 'success', 3000);
-            }
-        },
+        // (Removed test runner)
         
-        // Automated testing management (AWP Next)
-        initAutomatedTesting() {
-            if (window.AutomatedTestingFramework) {
-                this.automatedTesting.framework = new window.AutomatedTestingFramework({
-                    enablePerformanceTesting: true,
-                    enableFunctionalityTesting: true,
-                    enableRegressionTesting: true,
-                    enableAccessibilityTesting: true,
-                    enableCrossBrowserTesting: true
-                });
-                
-                this.automatedTesting.enabled = true;
-                this.showFeedback('🧪 Automated testing framework initialized', 'success', 3000);
-            } else {
-                console.log('Automated testing framework not available');
-            }
-        },
+        // (Removed test results)
         
-        async runAllTests() {
-            if (this.automatedTesting.framework) {
-                const results = await this.automatedTesting.framework.runAllTests();
-                this.automatedTesting.results = results;
-                this.showFeedback('🧪 All tests completed', 'success', 3000);
-                return results;
-            }
-            return null;
-        },
+        // (Removed test report)
         
-        getTestResults() {
-            if (this.automatedTesting.framework) {
-                return this.automatedTesting.framework.getTestResults();
-            }
-            return null;
-        },
+        // (Removed enhanced deployment management)
         
-        getTestReport() {
-            if (this.automatedTesting.framework) {
-                return this.automatedTesting.framework.getTestReport();
-            }
-            return null;
-        },
+        // (Removed deploy to environment)
         
-        // Enhanced deployment management (AWP Next)
-        initEnhancedDeployment() {
-            if (window.EnhancedDeploymentPipeline) {
-                this.enhancedDeployment.pipeline = new window.EnhancedDeploymentPipeline({
-                    enableAutomatedDeployment: true,
-                    enableRollback: true,
-                    enableHealthChecks: true,
-                    enablePerformanceMonitoring: true,
-                    enableErrorTracking: true
-                });
-                
-                this.enhancedDeployment.enabled = true;
-                this.showFeedback('🚀 Enhanced deployment pipeline initialized', 'success', 3000);
-            } else {
-                console.log('Enhanced deployment pipeline not available');
-            }
-        },
+        // (Removed get deployment status)
         
-        async deployToEnvironment(environment, strategy = 'rolling') {
-            if (this.enhancedDeployment.pipeline) {
-                const deployment = await this.enhancedDeployment.pipeline.deploy(environment, strategy);
-                this.enhancedDeployment.status = deployment;
-                this.showFeedback(`🚀 Deployment to ${environment} ${deployment.status}`, deployment.status === 'completed' ? 'success' : 'error', 5000);
-                return deployment;
-            }
-            return null;
-        },
+        // (Removed get deployment history)
         
-        getDeploymentStatus() {
-            if (this.enhancedDeployment.pipeline) {
-                return this.enhancedDeployment.pipeline.getDeploymentStatus();
-            }
-            return null;
-        },
+        // (Removed run health check)
         
-        getDeploymentHistory() {
-            if (this.enhancedDeployment.pipeline) {
-                return this.enhancedDeployment.pipeline.getDeploymentHistory();
-            }
-            return null;
-        },
-        
-        async runHealthCheck(environment) {
-            if (this.enhancedDeployment.pipeline) {
-                const health = await this.enhancedDeployment.pipeline.runHealthCheck(environment);
-                this.showFeedback(`🏥 Health check for ${environment}: ${health.status}`, health.status === 'healthy' ? 'success' : 'error', 3000);
-                return health;
-            }
-            return null;
-        },
-        
-        async runPerformanceTest() {
-            if (this.enhancedDeployment.pipeline) {
-                const results = await this.enhancedDeployment.pipeline.runPerformanceTest();
-                this.showFeedback('📊 Performance test completed', 'success', 3000);
-                return results;
-            }
-            return null;
-        },
+        // (Removed run performance test)
         
         // Mobile enhancement methods
         initMobileFeatures() {
