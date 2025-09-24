@@ -156,8 +156,56 @@ Michael Wybraniec (ONE-FRONT.COM, OVERVIBING.COM)
 
 ## Unplanned Tasks
 
-- [ ] 1.1: Unplanned task, Name, Title, Description, etc.
-- [ ] 1.2: Unplanned task, Name, Title, Description, etc.
+### UI/UX Cleanup and Optimization
+- [ ] 1.1: Remove duplicate Connection Status displays
+  - **Issue**: Connection Status information is displayed in 4 different places (header dropdown, grid item 9, footer section 1, footer section 2)
+  - **Solution**: Keep only the header dropdown and remove redundant grid item and footer duplicates
+  - **Priority**: High - Reduces UI clutter and confusion
+
+- [ ] 1.2: Remove duplicate App Info sections
+  - **Issue**: "Self-Optimizing App" description appears in header, grid item 7, and footer (2x)
+  - **Solution**: Keep only header title and remove redundant grid item and footer duplicates
+  - **Priority**: High - Eliminates redundant content
+
+- [ ] 1.3: Remove duplicate Quick Links sections
+  - **Issue**: Quick Links appear in grid item 8 and footer (2x) with identical content
+  - **Solution**: Keep only one Quick Links section in footer, remove grid item
+  - **Priority**: Medium - Reduces navigation redundancy
+
+- [ ] 1.4: Fix package.json duplicate script keys
+  - **Issue**: Duplicate "build:production" and "deploy:production" keys causing warnings
+  - **Solution**: Remove duplicate entries and consolidate scripts
+  - **Priority**: Medium - Fixes build warnings
+
+- [ ] 1.5: Consolidate footer sections
+  - **Issue**: Footer content is duplicated (appears twice in HTML)
+  - **Solution**: Remove duplicate footer section
+  - **Priority**: High - Fixes HTML structure issues
+
+- [ ] 1.6: Optimize grid layout for better content distribution
+  - **Issue**: Some grid items contain redundant information that could be consolidated
+  - **Solution**: Review and merge related grid items, remove empty or low-value items
+  - **Priority**: Medium - Improves content organization
+
+- [ ] 1.7: Remove unused CSS classes and styles
+  - **Issue**: Many CSS classes defined but not used (premium-grid-item, grid-item variants, etc.)
+  - **Solution**: Audit and remove unused CSS to reduce bundle size
+  - **Priority**: Low - Performance optimization
+
+- [ ] 1.8: Simplify connection status display
+  - **Issue**: Connection status shows too many technical details (cache size, bundle size, etc.)
+  - **Solution**: Show only essential information (speed, optimization level, performance score)
+  - **Priority**: Medium - Improves user experience
+
+- [ ] 1.9: Remove redundant navigation elements
+  - **Issue**: Multiple navigation elements point to same sections
+  - **Solution**: Consolidate navigation and remove duplicates
+  - **Priority**: Low - UI simplification
+
+- [ ] 1.10: Clean up unused JavaScript functions
+  - **Issue**: Some functions in app.js may be unused or redundant
+  - **Solution**: Audit and remove unused functions to reduce bundle size
+  - **Priority**: Low - Code optimization
 
 
 ## Procedures
