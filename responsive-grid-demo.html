@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Grid Demo - Intelligent Behavior</title>
+    
+    <!-- Critical CSS for immediate 3G loading -->
+    <style>
+        /* Critical CSS - loads immediately for 3G */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { 
+            height: 100vh;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.6; 
+            color: #1f2937; 
+            background: #f9fafb;
+            font-size: 16px;
+        }
+        
+        /* Full Page Layout */
+        html, body { 
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #app { 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            margin: 0;
+            padding: 0;
+        }
+        .header { 
+            background: white; 
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            z-index: 50;
+        }
+        .main { 
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+        }
+        .footer { 
+            background: #ffffff; 
+            color: #374151; 
+            padding: 2rem 0;
+            margin-top: auto;
+            flex-shrink: 0;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        /* Header Styles */
+        .header-content { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem;
+        }
+        .logo-icon { 
+            width: 40px; 
+            height: 40px; 
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .logo-text h1 { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #1f2937;
+            margin: 0;
+        }
+        .logo-text p { 
+            font-size: 14px; 
+            color: #6b7280; 
+            margin: 0;
+        }
+        
+        /* Main Content */
+        .main-content { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 2rem 1rem;
+        }
+        
+        /* Responsive Grid System */
+        .responsive-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Intelligent Grid Modes */
+        .grid-auto {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        .grid-3x3 {
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            min-height: 600px;
+        }
+        
+        .grid-2x2 {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            min-height: 400px;
+        }
+        
+        .grid-1x1 {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr;
+            min-height: 200px;
+        }
+        
+        /* Premium Grid Items */
+        .premium-grid-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .premium-grid-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .premium-grid-item:hover::before {
+            opacity: 1;
+        }
+        
+        .premium-grid-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        /* Grid Item Variants */
+        .grid-item-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .grid-item-secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .grid-item-success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .grid-item-warning { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .grid-item-info { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .grid-item-dark { background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); }
+        
+        /* Grid Item Content */
+        .grid-item-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .grid-item-header {
+            margin-bottom: 1rem;
+        }
+        
+        .grid-item-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .grid-item-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        
+        .grid-item-description {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        
+        .grid-item-footer {
+            margin-top: auto;
+        }
+        
+        .grid-item-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        /* Premium Buttons */
+        .premium-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .premium-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .control-label {
+            font-weight: 600;
+            color: #374151;
+            min-width: 120px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+            background: white;
+            color: #374151;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .control-btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        
+        .control-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        /* Responsive Breakpoints */
+        .breakpoint-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            z-index: 1000;
+        }
+        
+        /* Responsive Behavior */
+        @media (max-width: 1200px) {
+            .grid-3x3 {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(5, 1fr);
+            }
+            .grid-2x2 {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .grid-3x3, .grid-2x2 {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(auto, 1fr);
+                gap: 1rem;
+            }
+            
+            .premium-grid-item {
+                padding: 1.5rem;
+            }
+            
+            .grid-item-title {
+                font-size: 1.25rem;
+            }
+            
+            .control-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .control-label {
+                min-width: auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .premium-grid-item {
+                padding: 1rem;
+            }
+            
+            .grid-item-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .grid-item-title {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* 3G optimizations */
+        .optimization-slow * { transition: none !important; }
+        .optimization-slow .premium-grid-item:hover { transform: none !important; }
+        .optimization-slow .premium-btn:hover { transform: none !important; }
+        
+        /* Fast mode enhancements */
+        .optimization-fast .premium-grid-item { 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .optimization-fast .premium-grid-item:hover { 
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); 
+        }
+    </style>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="optimization-medium">
+    <div id="app" x-data="responsiveGridApp()" x-init="console.log('Responsive Grid Demo initialized')">
+        <!-- Breakpoint Indicator -->
+        <div class="breakpoint-indicator" x-text="currentBreakpoint"></div>
+        
+        <!-- Professional Header -->
+        <header class="header">
+            <div class="header-content">
+                <!-- Logo and Brand -->
+                <div class="logo">
+                    <div class="logo-icon">RG</div>
+                    <div class="logo-text">
+                        <h1>Responsive Grid</h1>
+                        <p>Intelligent Behavior Demo</p>
+                    </div>
+                </div>
+                
+                <!-- Status -->
+                <div class="flex items-center gap-4">
+                    <div class="status">
+                        <div class="status-dot" 
+                             :class="{
+                                 'status-slow': connectionLevel === 'slow',
+                                 'status-medium': connectionLevel === 'medium',
+                                 'status-fast': connectionLevel === 'fast'
+                             }"></div>
+                        <span x-text="connectionStatus"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main flex-1">
+            <div class="main-content">
+                <!-- Control Panel -->
+                <div class="control-panel">
+                    <h2 class="text-xl font-bold mb-4">Grid Controls</h2>
+                    
+                    <div class="control-group">
+                        <div class="control-label">Grid Mode:</div>
+                        <div class="control-buttons">
+                            <button @click="setGridMode('auto')" 
+                                    class="control-btn"
+                                    :class="{ 'active': gridMode === 'auto' }">
+                                Auto Fit
+                            </button>
+                            <button @click="setGridMode('3x3')" 
+                                    class="control-btn"
+                                    :class="{ 'active': gridMode === '3x3' }">
+                                3x3 Grid
+                            </button>
+                            <button @click="setGridMode('2x2')" 
+                                    class="control-btn"
+                                    :class="{ 'active': gridMode === '2x2' }">
+                                2x2 Grid
+                            </button>
+                            <button @click="setGridMode('1x1')" 
+                                    class="control-btn"
+                                    :class="{ 'active': gridMode === '1x1' }">
+                                1x1 Grid
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">Actions:</div>
+                        <div class="control-buttons">
+                            <button @click="shuffleItems()" class="control-btn">Shuffle Items</button>
+                            <button @click="addRandomItem()" class="control-btn">Add Item</button>
+                            <button @click="removeLastItem()" class="control-btn">Remove Item</button>
+                            <button @click="toggleAnimations()" class="control-btn">
+                                <span x-text="animationsEnabled ? 'Disable Animations' : 'Enable Animations'"></span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">Current Mode:</div>
+                        <div class="control-buttons">
+                            <span class="control-btn active" x-text="gridMode"></span>
+                            <span class="control-btn" x-text="`${currentBreakpoint} (${windowWidth}px)`"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Responsive Grid -->
+                <div class="responsive-grid" 
+                     :class="`grid-${gridMode}`"
+                     x-transition:enter="transition ease-out duration-500"
+                     x-transition:enter-start="opacity-0 transform scale-95"
+                     x-transition:enter-end="opacity-100 transform scale-100">
+                    
+                    <template x-for="(item, index) in gridItems" :key="item.id">
+                        <div class="premium-grid-item"
+                             :class="`grid-item-${item.variant}`"
+                             x-transition:enter="transition ease-out duration-500"
+                             x-transition:enter-start="opacity-0 transform translate-y-4"
+                             x-transition:enter-end="opacity-100 transform translate-y-0"
+                             :style="`transition-delay: ${index * 100}ms`">
+                            <div class="grid-item-content">
+                                <div class="grid-item-header">
+                                    <div class="grid-item-icon" x-text="item.icon"></div>
+                                    <h3 class="grid-item-title" x-text="item.title"></h3>
+                                    <p class="grid-item-description" x-text="item.description"></p>
+                                </div>
+                                <div class="grid-item-footer">
+                                    <template x-for="(value, label) in item.metrics" :key="label">
+                                        <div class="grid-item-metric">
+                                            <span class="metric-label" x-text="label"></span>
+                                            <span class="metric-value" x-text="value"></span>
+                                        </div>
+                                    </template>
+                                    <a href="#" class="premium-btn" x-text="item.actionText"></a>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Grid Information -->
+                <div class="control-panel">
+                    <h3 class="text-lg font-bold mb-3">Grid Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <strong>Current Mode:</strong> <span x-text="gridMode"></span>
+                        </div>
+                        <div>
+                            <strong>Items Count:</strong> <span x-text="gridItems.length"></span>
+                        </div>
+                        <div>
+                            <strong>Breakpoint:</strong> <span x-text="currentBreakpoint"></span>
+                        </div>
+                        <div>
+                            <strong>Window Width:</strong> <span x-text="windowWidth + 'px'"></span>
+                        </div>
+                        <div>
+                            <strong>Connection:</strong> <span x-text="connectionLevel"></span>
+                        </div>
+                        <div>
+                            <strong>Animations:</strong> <span x-text="animationsEnabled ? 'Enabled' : 'Disabled'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="text-center">
+                    <p class="text-sm text-gray-600">
+                        © 2024 Responsive Grid Demo. Intelligent behavior for all screen sizes.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Responsive Grid Demo App
+        function responsiveGridApp() {
+            return {
+                // Grid state
+                gridMode: 'auto',
+                animationsEnabled: true,
+                connectionLevel: 'medium',
+                connectionStatus: '3G Connection',
+                windowWidth: window.innerWidth,
+                currentBreakpoint: 'desktop',
+                
+                // Grid items
+                gridItems: [
+                    {
+                        id: 1,
+                        title: 'Performance',
+                        description: 'Optimized for speed and efficiency with intelligent caching.',
+                        icon: '🚀',
+                        variant: 'primary',
+                        metrics: {
+                            'Load Time': '1.2s',
+                            'Score': '98/100'
+                        },
+                        actionText: 'View Details'
+                    },
+                    {
+                        id: 2,
+                        title: 'Design System',
+                        description: 'Premium UI components with consistent styling.',
+                        icon: '🎨',
+                        variant: 'secondary',
+                        metrics: {
+                            'Components': '50+',
+                            'Themes': '12'
+                        },
+                        actionText: 'Explore'
+                    },
+                    {
+                        id: 3,
+                        title: 'Responsive',
+                        description: 'Intelligent grid that adapts to any screen size.',
+                        icon: '📱',
+                        variant: 'success',
+                        metrics: {
+                            'Breakpoints': '5',
+                            'Devices': 'All'
+                        },
+                        actionText: 'Test'
+                    },
+                    {
+                        id: 4,
+                        title: 'Speed',
+                        description: 'Lightning-fast rendering with optimized CSS.',
+                        icon: '⚡',
+                        variant: 'warning',
+                        metrics: {
+                            'FPS': '60',
+                            'Memory': '45MB'
+                        },
+                        actionText: 'Monitor'
+                    },
+                    {
+                        id: 5,
+                        title: 'Customizable',
+                        description: 'Easy to customize with CSS variables.',
+                        icon: '🔧',
+                        variant: 'info',
+                        metrics: {
+                            'Options': '25+',
+                            'Variants': '8'
+                        },
+                        actionText: 'Configure'
+                    },
+                    {
+                        id: 6,
+                        title: 'Dark Mode',
+                        description: 'Beautiful dark theme with smooth transitions.',
+                        icon: '🌙',
+                        variant: 'dark',
+                        metrics: {
+                            'Themes': '3',
+                            'Auto': 'On'
+                        },
+                        actionText: 'Toggle'
+                    }
+                ],
+
+                // Initialize app
+                init() {
+                    console.log('Initializing responsive grid demo...');
+                    this.detectConnectionSpeed();
+                    this.updateBreakpoint();
+                    this.setupEventListeners();
+                },
+
+                // Detect connection speed
+                detectConnectionSpeed() {
+                    if (navigator.connection) {
+                        const conn = navigator.connection;
+                        if (conn.effectiveType === '4g') {
+                            this.connectionLevel = 'fast';
+                            this.connectionStatus = '4G Connection';
+                        } else if (conn.effectiveType === '3g') {
+                            this.connectionLevel = 'medium';
+                            this.connectionStatus = '3G Connection';
+                        } else {
+                            this.connectionLevel = 'slow';
+                            this.connectionStatus = '2G Connection';
+                        }
+                    }
+                },
+
+                // Update breakpoint based on window width
+                updateBreakpoint() {
+                    this.windowWidth = window.innerWidth;
+                    
+                    if (this.windowWidth >= 1200) {
+                        this.currentBreakpoint = 'desktop';
+                    } else if (this.windowWidth >= 768) {
+                        this.currentBreakpoint = 'tablet';
+                    } else if (this.windowWidth >= 480) {
+                        this.currentBreakpoint = 'mobile';
+                    } else {
+                        this.currentBreakpoint = 'small';
+                    }
+                },
+
+                // Set grid mode
+                setGridMode(mode) {
+                    this.gridMode = mode;
+                    console.log(`Grid mode changed to: ${mode}`);
+                },
+
+                // Shuffle grid items
+                shuffleItems() {
+                    for (let i = this.gridItems.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [this.gridItems[i], this.gridItems[j]] = [this.gridItems[j], this.gridItems[i]];
+                    }
+                    console.log('Grid items shuffled');
+                },
+
+                // Add random item
+                addRandomItem() {
+                    const variants = ['primary', 'secondary', 'success', 'warning', 'info', 'dark'];
+                    const icons = ['🎯', '🌟', '💎', '🔥', '⚡', '🎪', '🚀', '🎨'];
+                    const titles = ['New Feature', 'Advanced Tool', 'Smart Component', 'Premium Widget'];
+                    
+                    const newItem = {
+                        id: Date.now(),
+                        title: titles[Math.floor(Math.random() * titles.length)],
+                        description: 'A new premium component with advanced features.',
+                        icon: icons[Math.floor(Math.random() * icons.length)],
+                        variant: variants[Math.floor(Math.random() * variants.length)],
+                        metrics: {
+                            'Value': Math.floor(Math.random() * 100),
+                            'Rating': `${Math.floor(Math.random() * 5) + 1}/5`
+                        },
+                        actionText: 'Learn More'
+                    };
+                    
+                    this.gridItems.push(newItem);
+                    console.log('New item added:', newItem.title);
+                },
+
+                // Remove last item
+                removeLastItem() {
+                    if (this.gridItems.length > 1) {
+                        const removed = this.gridItems.pop();
+                        console.log('Item removed:', removed.title);
+                    }
+                },
+
+                // Toggle animations
+                toggleAnimations() {
+                    this.animationsEnabled = !this.animationsEnabled;
+                    
+                    if (this.animationsEnabled) {
+                        document.body.classList.remove('no-animations');
+                    } else {
+                        document.body.classList.add('no-animations');
+                    }
+                    
+                    console.log(`Animations ${this.animationsEnabled ? 'enabled' : 'disabled'}`);
+                },
+
+                // Setup event listeners
+                setupEventListeners() {
+                    // Listen for window resize
+                    window.addEventListener('resize', () => {
+                        this.updateBreakpoint();
+                    });
+
+                    // Listen for connection changes
+                    if (navigator.connection) {
+                        navigator.connection.addEventListener('change', () => {
+                            this.detectConnectionSpeed();
+                        });
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Visual Components - Large Screen Grid</title>
+    
+    <!-- Critical CSS for immediate 3G loading -->
+    <style>
+        /* Critical CSS - loads immediately for 3G */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { 
+            height: 100vh;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.6; 
+            color: #1f2937; 
+            background: #f9fafb;
+            font-size: 16px;
+        }
+        
+        /* Full Page Layout */
+        html, body { 
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #app { 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            margin: 0;
+            padding: 0;
+        }
+        .header { 
+            background: white; 
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            z-index: 50;
+        }
+        .main { 
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+        }
+        .footer { 
+            background: #ffffff; 
+            color: #374151; 
+            padding: 2rem 0;
+            margin-top: auto;
+            flex-shrink: 0;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        /* Header Styles */
+        .header-content { 
+            max-width: 1600px; 
+            margin: 0 auto; 
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem;
+        }
+        .logo-icon { 
+            width: 50px; 
+            height: 50px; 
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        .logo-text h1 { 
+            font-size: 28px; 
+            font-weight: 700; 
+            color: #1f2937;
+            margin: 0;
+        }
+        .logo-text p { 
+            font-size: 16px; 
+            color: #6b7280; 
+            margin: 0;
+        }
+        
+        /* Main Content */
+        .main-content { 
+            max-width: 1600px; 
+            margin: 0 auto; 
+            padding: 3rem 2rem;
+        }
+        
+        /* Premium Visual Grid System */
+        .premium-visual-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2rem;
+            min-height: 800px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* Large Screen Optimization */
+        @media (min-width: 1600px) {
+            .premium-visual-grid {
+                gap: 2.5rem;
+                min-height: 900px;
+            }
+        }
+        
+        /* Premium Visual Components */
+        .visual-component {
+            border-radius: 20px;
+            padding: 2.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .visual-component::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .visual-component:hover::before {
+            opacity: 1;
+        }
+        
+        .visual-component:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+        
+        /* Visual Component Variants */
+        .component-primary { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .component-secondary { 
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .component-success { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .component-warning { 
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        .component-info { 
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        .component-dark { 
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
+        .component-purple { 
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        .component-orange { 
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+        .component-blue { 
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        }
+        
+        /* Visual Component Content */
+        .component-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .component-header {
+            margin-bottom: 2rem;
+        }
+        
+        .component-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .component-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .component-description {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .component-visual {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1.5rem 0;
+            min-height: 120px;
+        }
+        
+        .component-footer {
+            margin-top: auto;
+        }
+        
+        .component-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .component-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .visual-btn {
+            flex: 1;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        
+        .visual-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Visual Elements */
+        .chart-container {
+            width: 100%;
+            height: 100px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            background: rgba(255,255,255,0.6);
+            border-radius: 4px 4px 0 0;
+            animation: growUp 2s ease-out;
+        }
+        
+        @keyframes growUp {
+            from { height: 0; }
+            to { height: var(--bar-height); }
+        }
+        
+        .progress-ring {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+        
+        .progress-ring svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring circle {
+            fill: none;
+            stroke: rgba(255,255,255,0.3);
+            stroke-width: 8;
+        }
+        
+        .progress-ring .progress {
+            stroke: rgba(255,255,255,0.8);
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.5s ease;
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            width: 100%;
+        }
+        
+        .data-cell {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        /* Responsive Behavior */
+        @media (max-width: 1400px) {
+            .premium-visual-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(5, 1fr);
+                gap: 1.5rem;
+                min-height: 600px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .premium-visual-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(9, 1fr);
+                gap: 1rem;
+                min-height: auto;
+            }
+            
+            .visual-component {
+                padding: 2rem;
+            }
+            
+            .component-title {
+                font-size: 1.5rem;
+            }
+            
+            .component-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+        
+        /* 3G optimizations */
+        .optimization-slow * { transition: none !important; }
+        .optimization-slow .visual-component:hover { transform: none !important; }
+        .optimization-slow .visual-btn:hover { transform: none !important; }
+        
+        /* Fast mode enhancements */
+        .optimization-fast .visual-component { 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .optimization-fast .visual-component:hover { 
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2); 
+        }
+    </style>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="optimization-medium">
+    <div id="app" x-data="premiumVisualApp()" x-init="console.log('Premium Visual Components initialized')">
+        <!-- Professional Header -->
+        <header class="header">
+            <div class="header-content">
+                <!-- Logo and Brand -->
+                <div class="logo">
+                    <div class="logo-icon">PV</div>
+                    <div class="logo-text">
+                        <h1>Premium Visual Components</h1>
+                        <p>Large Screen Grid System</p>
+                    </div>
+                </div>
+                
+                <!-- Status -->
+                <div class="flex items-center gap-4">
+                    <div class="status">
+                        <div class="status-dot" 
+                             :class="{
+                                 'status-slow': connectionLevel === 'slow',
+                                 'status-medium': connectionLevel === 'medium',
+                                 'status-fast': connectionLevel === 'fast'
+                             }"></div>
+                        <span x-text="connectionStatus"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main flex-1">
+            <div class="main-content">
+                <!-- Premium Visual Grid -->
+                <div class="premium-visual-grid">
+                    
+                    <!-- Component 1 - Performance Dashboard -->
+                    <div class="visual-component component-primary"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">🚀</div>
+                                <h3 class="component-title">Performance Dashboard</h3>
+                                <p class="component-description">
+                                    Real-time performance metrics with interactive charts and analytics.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="chart-container">
+                                    <div class="chart-bar" style="left: 10%; width: 15%; --bar-height: 60%;"></div>
+                                    <div class="chart-bar" style="left: 30%; width: 15%; --bar-height: 80%;"></div>
+                                    <div class="chart-bar" style="left: 50%; width: 15%; --bar-height: 45%;"></div>
+                                    <div class="chart-bar" style="left: 70%; width: 15%; --bar-height: 90%;"></div>
+                                    <div class="chart-bar" style="left: 85%; width: 15%; --bar-height: 70%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">98%</div>
+                                        <div class="metric-label">Uptime</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">1.2s</div>
+                                        <div class="metric-label">Load Time</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">View Details</a>
+                                    <a href="#" class="visual-btn">Export Data</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 2 - Design System -->
+                    <div class="visual-component component-secondary"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="100">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">🎨</div>
+                                <h3 class="component-title">Design System</h3>
+                                <p class="component-description">
+                                    Comprehensive design tokens, components, and style guidelines.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="data-grid">
+                                    <div class="data-cell">Primary</div>
+                                    <div class="data-cell">Secondary</div>
+                                    <div class="data-cell">Accent</div>
+                                    <div class="data-cell">Success</div>
+                                    <div class="data-cell">Warning</div>
+                                    <div class="data-cell">Error</div>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">50+</div>
+                                        <div class="metric-label">Components</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">12</div>
+                                        <div class="metric-label">Themes</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">Explore</a>
+                                    <a href="#" class="visual-btn">Customize</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 3 - Responsive Grid -->
+                    <div class="visual-component component-success"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="200">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">📱</div>
+                                <h3 class="component-title">Responsive Grid</h3>
+                                <p class="component-description">
+                                    Intelligent grid system that adapts to any screen size and device.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="progress-ring">
+                                    <svg>
+                                        <circle cx="40" cy="40" r="32"></circle>
+                                        <circle class="progress" cx="40" cy="40" r="32" 
+                                                stroke-dasharray="201" stroke-dashoffset="40"></circle>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">5</div>
+                                        <div class="metric-label">Breakpoints</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">All</div>
+                                        <div class="metric-label">Devices</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">Test</a>
+                                    <a href="#" class="visual-btn">Configure</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 4 - Speed Optimization -->
+                    <div class="visual-component component-warning"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="300">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">⚡</div>
+                                <h3 class="component-title">Speed Optimization</h3>
+                                <p class="component-description">
+                                    Advanced performance optimization with real-time monitoring.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="chart-container">
+                                    <div class="chart-bar" style="left: 5%; width: 20%; --bar-height: 85%;"></div>
+                                    <div class="chart-bar" style="left: 30%; width: 20%; --bar-height: 95%;"></div>
+                                    <div class="chart-bar" style="left: 55%; width: 20%; --bar-height: 75%;"></div>
+                                    <div class="chart-bar" style="left: 80%; width: 20%; --bar-height: 90%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-value">60 FPS</div>
+                                    <div class="metric-label">Frame Rate</div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">Monitor</a>
+                                    <a href="#" class="visual-btn">Optimize</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 5 - Customization -->
+                    <div class="visual-component component-info"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="400">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">🔧</div>
+                                <h3 class="component-title">Customization</h3>
+                                <p class="component-description">
+                                    Flexible configuration options with CSS variables and themes.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="data-grid">
+                                    <div class="data-cell">Colors</div>
+                                    <div class="data-cell">Fonts</div>
+                                    <div class="data-cell">Spacing</div>
+                                    <div class="data-cell">Shadows</div>
+                                    <div class="data-cell">Borders</div>
+                                    <div class="data-cell">Animations</div>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">25+</div>
+                                        <div class="metric-label">Options</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">8</div>
+                                        <div class="metric-label">Variants</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">Configure</a>
+                                    <a href="#" class="visual-btn">Preview</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 6 - Dark Mode -->
+                    <div class="visual-component component-dark"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="500">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">🌙</div>
+                                <h3 class="component-title">Dark Mode</h3>
+                                <p class="component-description">
+                                    Beautiful dark theme with smooth transitions and eye-friendly colors.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="progress-ring">
+                                    <svg>
+                                        <circle cx="40" cy="40" r="32"></circle>
+                                        <circle class="progress" cx="40" cy="40" r="32" 
+                                                stroke-dasharray="201" stroke-dashoffset="0"></circle>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">3</div>
+                                        <div class="metric-label">Themes</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">Auto</div>
+                                        <div class="metric-label">Switch</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">Toggle</a>
+                                    <a href="#" class="visual-btn">Settings</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 7 - Analytics -->
+                    <div class="visual-component component-purple"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="600">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">📊</div>
+                                <h3 class="component-title">Analytics</h3>
+                                <p class="component-description">
+                                    Real-time analytics and performance monitoring with detailed insights.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="chart-container">
+                                    <div class="chart-bar" style="left: 8%; width: 18%; --bar-height: 70%;"></div>
+                                    <div class="chart-bar" style="left: 32%; width: 18%; --bar-height: 85%;"></div>
+                                    <div class="chart-bar" style="left: 56%; width: 18%; --bar-height: 60%;"></div>
+                                    <div class="chart-bar" style="left: 80%; width: 18%; --bar-height: 95%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">1.2K</div>
+                                        <div class="metric-label">Users</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">5.8K</div>
+                                        <div class="metric-label">Sessions</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">View Report</a>
+                                    <a href="#" class="visual-btn">Export</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 8 - Security -->
+                    <div class="visual-component component-orange"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="700">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">🔒</div>
+                                <h3 class="component-title">Security</h3>
+                                <p class="component-description">
+                                    Enterprise-grade security with encryption and secure authentication.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="data-grid">
+                                    <div class="data-cell">AES-256</div>
+                                    <div class="data-cell">SSL/TLS</div>
+                                    <div class="data-cell">2FA</div>
+                                    <div class="data-cell">GDPR</div>
+                                    <div class="data-cell">SOC2</div>
+                                    <div class="data-cell">ISO</div>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">100%</div>
+                                        <div class="metric-label">Encrypted</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">24/7</div>
+                                        <div class="metric-label">Monitoring</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">Security</a>
+                                    <a href="#" class="visual-btn">Audit</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Component 9 - Support -->
+                    <div class="visual-component component-blue"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="800">
+                        <div class="component-content">
+                            <div class="component-header">
+                                <div class="component-icon">💬</div>
+                                <h3 class="component-title">Support</h3>
+                                <p class="component-description">
+                                    24/7 customer support with live chat and comprehensive documentation.
+                                </p>
+                            </div>
+                            
+                            <div class="component-visual">
+                                <div class="progress-ring">
+                                    <svg>
+                                        <circle cx="40" cy="40" r="32"></circle>
+                                        <circle class="progress" cx="40" cy="40" r="32" 
+                                                stroke-dasharray="201" stroke-dashoffset="20"></circle>
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <div class="component-footer">
+                                <div class="component-metrics">
+                                    <div class="metric-item">
+                                        <div class="metric-value">&lt; 1min</div>
+                                        <div class="metric-label">Response</div>
+                                    </div>
+                                    <div class="metric-item">
+                                        <div class="metric-value">99%</div>
+                                        <div class="metric-label">Satisfaction</div>
+                                    </div>
+                                </div>
+                                <div class="component-actions">
+                                    <a href="#" class="visual-btn">Contact</a>
+                                    <a href="#" class="visual-btn">Help</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="text-center">
+                    <p class="text-sm text-gray-600">
+                        © 2024 Premium Visual Components. Large screen grid system with visual design approach.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Premium Visual Components App
+        function premiumVisualApp() {
+            return {
+                // Connection state
+                connectionLevel: 'medium',
+                connectionStatus: '3G Connection',
+
+                // Initialize app
+                init() {
+                    console.log('Initializing premium visual components...');
+                    this.detectConnectionSpeed();
+                },
+
+                // Detect connection speed
+                detectConnectionSpeed() {
+                    if (navigator.connection) {
+                        const conn = navigator.connection;
+                        if (conn.effectiveType === '4g') {
+                            this.connectionLevel = 'fast';
+                            this.connectionStatus = '4G Connection';
+                        } else if (conn.effectiveType === '3g') {
+                            this.connectionLevel = 'medium';
+                            this.connectionStatus = '3G Connection';
+                        } else {
+                            this.connectionLevel = 'slow';
+                            this.connectionStatus = '2G Connection';
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

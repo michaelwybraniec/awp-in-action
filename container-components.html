@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Container Components - Intelligent Grid</title>
+    
+    <!-- Critical CSS for immediate 3G loading -->
+    <style>
+        /* Critical CSS - loads immediately for 3G */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { 
+            height: 100vh;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            line-height: 1.6; 
+            color: #1f2937; 
+            background: #f9fafb;
+            font-size: 16px;
+        }
+        
+        /* Full Page Layout - Sticky Footer */
+        html, body { 
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #app { 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            margin: 0;
+            padding: 0;
+        }
+        .header { 
+            background: white; 
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            z-index: 50;
+        }
+        .main { 
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+        }
+        .footer { 
+            background: #ffffff; 
+            color: #374151; 
+            padding: 2rem 0;
+            margin-top: auto;
+            flex-shrink: 0;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        /* Premium Container Components */
+        .premium-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        /* Intelligent Grid System */
+        .intelligent-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            margin-bottom: 2rem;
+        }
+        
+        /* 3x3 Grid Layout */
+        .grid-3x3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 1.5rem;
+            min-height: 600px;
+        }
+        
+        /* Premium Grid Items */
+        .premium-grid-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .premium-grid-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .premium-grid-item:hover::before {
+            opacity: 1;
+        }
+        
+        .premium-grid-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        /* Grid Item Variants */
+        .grid-item-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .grid-item-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .grid-item-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .grid-item-warning {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .grid-item-info {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .grid-item-dark {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
+        
+        /* Grid Item Content */
+        .grid-item-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .grid-item-header {
+            margin-bottom: 1rem;
+        }
+        
+        .grid-item-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .grid-item-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        
+        .grid-item-description {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        
+        .grid-item-footer {
+            margin-top: auto;
+        }
+        
+        .grid-item-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        /* Premium Buttons */
+        .premium-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .premium-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Responsive Grid Behavior */
+        @media (max-width: 1200px) {
+            .grid-3x3 {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(5, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .grid-3x3 {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(9, 1fr);
+                gap: 1rem;
+            }
+            
+            .premium-grid-item {
+                padding: 1.5rem;
+            }
+            
+            .grid-item-title {
+                font-size: 1.25rem;
+            }
+        }
+        
+        /* Header Styles */
+        .header-content { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem;
+        }
+        .logo-icon { 
+            width: 40px; 
+            height: 40px; 
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .logo-text h1 { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #1f2937;
+            margin: 0;
+        }
+        .logo-text p { 
+            font-size: 14px; 
+            color: #6b7280; 
+            margin: 0;
+        }
+        
+        /* Navigation */
+        .nav { display: flex; gap: 2rem; }
+        .nav a { 
+            color: #6b7280; 
+            text-decoration: none; 
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav a:hover { color: #3b82f6; }
+        
+        /* Status Indicator */
+        .status { 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem;
+            background: #f3f4f6;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        .status-dot { 
+            width: 8px; 
+            height: 8px; 
+            border-radius: 50%;
+        }
+        .status-slow { background: #ef4444; }
+        .status-medium { background: #f59e0b; }
+        .status-fast { background: #10b981; }
+        .status-unknown { background: #6b7280; }
+        
+        /* Footer */
+        .footer-content { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        .footer-section h3 { 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+        .footer-section p, .footer-section a { 
+            color: #6b7280; 
+            text-decoration: none;
+            line-height: 1.6;
+        }
+        .footer-section a:hover { 
+            color: #3b82f6; 
+        }
+        .footer-bottom { 
+            border-top: 1px solid #e5e7eb; 
+            margin-top: 2rem; 
+            padding-top: 1rem; 
+            text-align: center;
+            color: #9ca3af;
+        }
+        
+        /* 3G optimizations */
+        .optimization-slow * { transition: none !important; }
+        .optimization-slow .premium-grid-item:hover { transform: none !important; }
+        .optimization-slow .premium-btn:hover { transform: none !important; }
+        
+        /* Fast mode enhancements */
+        .optimization-fast .premium-grid-item { 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .optimization-fast .premium-grid-item:hover { 
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); 
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            #app { 
+                min-height: 100vh; 
+                display: flex; 
+                flex-direction: column; 
+            }
+            .header-content { 
+                flex-direction: column; 
+                height: auto; 
+                padding: 1rem; 
+                gap: 1rem; 
+            }
+            .header { 
+                flex-shrink: 0;
+            }
+            .main { 
+                flex: 1; 
+                display: flex;
+                flex-direction: column;
+            }
+            .nav { display: none; }
+            .premium-container { 
+                padding: 1rem; 
+            }
+            .footer { 
+                flex-shrink: 0;
+                margin-top: auto;
+            }
+        }
+    </style>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="optimization-medium">
+    <div id="app" x-data="containerApp()" x-init="console.log('Premium Container Components initialized')">
+        <!-- Professional Header -->
+        <header class="header">
+            <div class="header-content">
+                <!-- Logo and Brand -->
+                <div class="logo">
+                    <div class="logo-icon">PC</div>
+                    <div class="logo-text">
+                        <h1>Premium Containers</h1>
+                        <p>Intelligent Grid System</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="nav">
+                    <a href="#grid">Grid System</a>
+                    <a href="#components">Components</a>
+                    <a href="#responsive">Responsive</a>
+                </nav>
+                
+                <!-- Status and Controls -->
+                <div class="flex items-center gap-4">
+                    <div class="status">
+                        <div class="status-dot" 
+                             :class="{
+                                 'status-slow': connectionLevel === 'slow',
+                                 'status-medium': connectionLevel === 'medium',
+                                 'status-fast': connectionLevel === 'fast',
+                                 'status-unknown': connectionLevel === 'unknown'
+                             }"></div>
+                        <span x-text="connectionStatus.text"></span>
+                    </div>
+                    
+                    <button @click="toggleGridMode()" 
+                            class="premium-btn"
+                            x-text="gridMode === '3x3' ? 'Switch to Auto' : 'Switch to 3x3'">
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main flex-1">
+            <div class="premium-container">
+                <!-- Grid System Demo -->
+                <div class="intelligent-grid" 
+                     :class="{ 'grid-3x3': gridMode === '3x3' }"
+                     x-transition:enter="transition ease-out duration-500"
+                     x-transition:enter-start="opacity-0 transform scale-95"
+                     x-transition:enter-end="opacity-100 transform scale-100">
+                    
+                    <!-- Grid Item 1 - Primary -->
+                    <div class="premium-grid-item grid-item-primary"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">🚀</div>
+                                <h3 class="grid-item-title">Performance</h3>
+                                <p class="grid-item-description">
+                                    Optimized for speed and efficiency with intelligent caching and lazy loading.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Load Time</span>
+                                    <span class="metric-value" x-text="performanceMetrics.loadTime"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Score</span>
+                                    <span class="metric-value" x-text="performanceMetrics.score"></span>
+                                </div>
+                                <a href="#" class="premium-btn">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 2 - Secondary -->
+                    <div class="premium-grid-item grid-item-secondary"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="100">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">🎨</div>
+                                <h3 class="grid-item-title">Design System</h3>
+                                <p class="grid-item-description">
+                                    Premium UI components with consistent styling and modern design patterns.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Components</span>
+                                    <span class="metric-value" x-text="designMetrics.components"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Themes</span>
+                                    <span class="metric-value" x-text="designMetrics.themes"></span>
+                                </div>
+                                <a href="#" class="premium-btn">Explore</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 3 - Success -->
+                    <div class="premium-grid-item grid-item-success"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="200">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">📱</div>
+                                <h3 class="grid-item-title">Responsive</h3>
+                                <p class="grid-item-description">
+                                    Intelligent grid that adapts to any screen size with fluid layouts.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Breakpoints</span>
+                                    <span class="metric-value" x-text="responsiveMetrics.breakpoints"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Devices</span>
+                                    <span class="metric-value" x-text="responsiveMetrics.devices"></span>
+                                </div>
+                                <a href="#" class="premium-btn">Test</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 4 - Warning -->
+                    <div class="premium-grid-item grid-item-warning"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="300">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">⚡</div>
+                                <h3 class="grid-item-title">Speed</h3>
+                                <p class="grid-item-description">
+                                    Lightning-fast rendering with optimized CSS and minimal JavaScript.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">FPS</span>
+                                    <span class="metric-value" x-text="speedMetrics.fps"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Memory</span>
+                                    <span class="metric-value" x-text="speedMetrics.memory"></span>
+                                </div>
+                                <a href="#" class="premium-btn">Monitor</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 5 - Info -->
+                    <div class="premium-grid-item grid-item-info"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="400">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">🔧</div>
+                                <h3 class="grid-item-title">Customizable</h3>
+                                <p class="grid-item-description">
+                                    Easy to customize with CSS variables and flexible configuration options.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Options</span>
+                                    <span class="metric-value" x-text="customizationMetrics.options"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Variants</span>
+                                    <span class="metric-value" x-text="customizationMetrics.variants"></span>
+                                </div>
+                                <a href="#" class="premium-btn">Configure</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 6 - Dark -->
+                    <div class="premium-grid-item grid-item-dark"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="500">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">🌙</div>
+                                <h3 class="grid-item-title">Dark Mode</h3>
+                                <p class="grid-item-description">
+                                    Beautiful dark theme with smooth transitions and eye-friendly colors.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Themes</span>
+                                    <span class="metric-value" x-text="darkModeMetrics.themes"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Auto</span>
+                                    <span class="metric-value" x-text="darkModeMetrics.auto ? 'On' : 'Off'"></span>
+                                </div>
+                                <a href="#" class="premium-btn">Toggle</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 7 - Analytics -->
+                    <div class="premium-grid-item grid-item-primary"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="600">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">📊</div>
+                                <h3 class="grid-item-title">Analytics</h3>
+                                <p class="grid-item-description">
+                                    Real-time analytics and performance monitoring with detailed insights.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Users</span>
+                                    <span class="metric-value" x-text="analyticsMetrics.users"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Sessions</span>
+                                    <span class="metric-value" x-text="analyticsMetrics.sessions"></span>
+                                </div>
+                                <a href="#" class="premium-btn">View Report</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 8 - Security -->
+                    <div class="premium-grid-item grid-item-secondary"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="700">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">🔒</div>
+                                <h3 class="grid-item-title">Security</h3>
+                                <p class="grid-item-description">
+                                    Enterprise-grade security with encryption and secure authentication.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Encryption</span>
+                                    <span class="metric-value" x-text="securityMetrics.encryption"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Compliance</span>
+                                    <span class="metric-value" x-text="securityMetrics.compliance"></span>
+                                </div>
+                                <a href="#" class="premium-btn">Security</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 9 - Support -->
+                    <div class="premium-grid-item grid-item-success"
+                         x-transition:enter="transition ease-out duration-500"
+                         x-transition:enter-start="opacity-0 transform translate-y-4"
+                         x-transition:enter-end="opacity-100 transform translate-y-0"
+                         x-transition:delay="800">
+                        <div class="grid-item-content">
+                            <div class="grid-item-header">
+                                <div class="grid-item-icon">💬</div>
+                                <h3 class="grid-item-title">Support</h3>
+                                <p class="grid-item-description">
+                                    24/7 customer support with live chat and comprehensive documentation.
+                                </p>
+                            </div>
+                            <div class="grid-item-footer">
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Response</span>
+                                    <span class="metric-value" x-text="supportMetrics.response"></span>
+                                </div>
+                                <div class="grid-item-metric">
+                                    <span class="metric-label">Satisfaction</span>
+                                    <span class="metric-value" x-text="supportMetrics.satisfaction"></span>
+                                </div>
+                                <a href="#" class="premium-btn">Contact</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Controls -->
+                <div class="premium-grid-item grid-item-dark" style="margin-top: 2rem;">
+                    <div class="grid-item-content">
+                        <div class="grid-item-header">
+                            <div class="grid-item-icon">⚙️</div>
+                            <h3 class="grid-item-title">Grid Controls</h3>
+                            <p class="grid-item-description">
+                                Control the grid layout and behavior with these interactive options.
+                            </p>
+                        </div>
+                        <div class="grid-item-footer">
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                                <button @click="toggleGridMode()" class="premium-btn">
+                                    <span x-text="gridMode === '3x3' ? 'Auto Grid' : '3x3 Grid'"></span>
+                                </button>
+                                <button @click="shuffleItems()" class="premium-btn">Shuffle Items</button>
+                                <button @click="updateMetrics()" class="premium-btn">Update Metrics</button>
+                                <button @click="toggleAnimations()" class="premium-btn">
+                                    <span x-text="animationsEnabled ? 'Disable Animations' : 'Enable Animations'"></span>
+                                </button>
+                            </div>
+                            <div class="grid-item-metric">
+                                <span class="metric-label">Current Mode</span>
+                                <span class="metric-value" x-text="gridMode"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Professional Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Premium Container Components</h3>
+                    <p>An intelligent grid system with responsive design and premium styling for modern web applications.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <p><a href="#responsive">Responsive Grid</a></p>
+                    <p><a href="#premium">Premium Styling</a></p>
+                    <p><a href="#intelligent">Intelligent Layout</a></p>
+                    <p><a href="#customizable">Customizable</a></p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Technology</h3>
+                    <p><a href="#alpinejs">Alpine.js</a></p>
+                    <p><a href="#css-grid">CSS Grid</a></p>
+                    <p><a href="#flexbox">Flexbox</a></p>
+                    <p><a href="#animations">Animations</a></p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Performance</h3>
+                    <p><a href="#optimization">3G Optimization</a></p>
+                    <p><a href="#speed">Fast Loading</a></p>
+                    <p><a href="#responsive">Mobile First</a></p>
+                    <p><a href="#accessibility">Accessible</a></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Premium Container Components. Built with intelligent design and premium styling.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Premium Container Components App
+        function containerApp() {
+            return {
+                // Grid state
+                gridMode: '3x3',
+                animationsEnabled: true,
+                connectionLevel: 'medium',
+                connectionStatus: { text: '3G Connection' },
+                
+                // Metrics data
+                performanceMetrics: {
+                    loadTime: '1.2s',
+                    score: '98/100'
+                },
+                designMetrics: {
+                    components: '50+',
+                    themes: '12'
+                },
+                responsiveMetrics: {
+                    breakpoints: '5',
+                    devices: 'All'
+                },
+                speedMetrics: {
+                    fps: '60',
+                    memory: '45MB'
+                },
+                customizationMetrics: {
+                    options: '25+',
+                    variants: '8'
+                },
+                darkModeMetrics: {
+                    themes: '3',
+                    auto: true
+                },
+                analyticsMetrics: {
+                    users: '1.2K',
+                    sessions: '5.8K'
+                },
+                securityMetrics: {
+                    encryption: 'AES-256',
+                    compliance: 'GDPR'
+                },
+                supportMetrics: {
+                    response: '< 1min',
+                    satisfaction: '99%'
+                },
+
+                // Initialize app
+                init() {
+                    console.log('Initializing premium container components...');
+                    this.detectConnectionSpeed();
+                    this.startMetricsUpdate();
+                },
+
+                // Detect connection speed
+                detectConnectionSpeed() {
+                    if (navigator.connection) {
+                        const conn = navigator.connection;
+                        if (conn.effectiveType === '4g') {
+                            this.connectionLevel = 'fast';
+                            this.connectionStatus = { text: '4G Connection' };
+                        } else if (conn.effectiveType === '3g') {
+                            this.connectionLevel = 'medium';
+                            this.connectionStatus = { text: '3G Connection' };
+                        } else {
+                            this.connectionLevel = 'slow';
+                            this.connectionStatus = { text: '2G Connection' };
+                        }
+                    }
+                },
+
+                // Toggle grid mode
+                toggleGridMode() {
+                    this.gridMode = this.gridMode === '3x3' ? 'auto' : '3x3';
+                    console.log(`Grid mode changed to: ${this.gridMode}`);
+                },
+
+                // Shuffle grid items
+                shuffleItems() {
+                    const items = document.querySelectorAll('.premium-grid-item');
+                    const container = document.querySelector('.intelligent-grid');
+                    
+                    // Create array of items
+                    const itemsArray = Array.from(items);
+                    
+                    // Shuffle array
+                    for (let i = itemsArray.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [itemsArray[i], itemsArray[j]] = [itemsArray[j], itemsArray[i]];
+                    }
+                    
+                    // Re-append items
+                    itemsArray.forEach(item => container.appendChild(item));
+                    
+                    console.log('Grid items shuffled');
+                },
+
+                // Update metrics
+                updateMetrics() {
+                    // Simulate real-time metric updates
+                    this.performanceMetrics.loadTime = `${(Math.random() * 2 + 0.5).toFixed(1)}s`;
+                    this.performanceMetrics.score = `${Math.floor(Math.random() * 20 + 80)}/100`;
+                    
+                    this.analyticsMetrics.users = `${(Math.random() * 1000 + 1000).toFixed(0)}`;
+                    this.analyticsMetrics.sessions = `${(Math.random() * 5000 + 5000).toFixed(0)}`;
+                    
+                    this.speedMetrics.fps = `${Math.floor(Math.random() * 10 + 55)}`;
+                    this.speedMetrics.memory = `${Math.floor(Math.random() * 20 + 40)}MB`;
+                    
+                    console.log('Metrics updated');
+                },
+
+                // Toggle animations
+                toggleAnimations() {
+                    this.animationsEnabled = !this.animationsEnabled;
+                    
+                    if (this.animationsEnabled) {
+                        document.body.classList.remove('no-animations');
+                    } else {
+                        document.body.classList.add('no-animations');
+                    }
+                    
+                    console.log(`Animations ${this.animationsEnabled ? 'enabled' : 'disabled'}`);
+                },
+
+                // Start metrics update interval
+                startMetricsUpdate() {
+                    setInterval(() => {
+                        this.updateMetrics();
+                    }, 10000); // Update every 10 seconds
+                }
+            }
+        }
+    </script>
+</body>
+</html>
