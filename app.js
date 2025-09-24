@@ -45,6 +45,33 @@ function app() {
             showFeedback: false,
             feedbackType: 'info' // info, success, warning, error
         },
+        
+        // Settings panel (Task 6.4)
+        settings: {
+            panelOpen: false,
+            manualMode: false,
+            overrides: {
+                connectionSpeed: null, // null = auto, 'slow', 'medium', 'fast'
+                optimizationLevel: null, // null = auto, 'Slow', 'Medium', 'Fast'
+                enableCodeSplitting: null, // null = auto, true, false
+                enableLazyLoading: null, // null = auto, true, false
+                enableCaching: null, // null = auto, true, false
+                enableBundleOptimization: null, // null = auto, true, false
+                enableResourceHints: null, // null = auto, true, false
+                enableServiceWorker: null, // null = auto, true, false
+                enableAnimations: null, // null = auto, true, false
+                enableImages: null, // null = auto, true, false
+                enableCharts: null, // null = auto, true, false
+                enableAdvancedFeatures: null // null = auto, true, false
+            },
+            preferences: {
+                showFeedback: true,
+                showLoadingStates: true,
+                showPerformanceMetrics: true,
+                autoOptimize: true,
+                saveSettings: true
+            }
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -286,6 +313,9 @@ function app() {
                 
                 // Start loading sequence (Task 6.2)
                 this.startLoadingSequence();
+                
+                // Load saved settings (Task 6.4)
+                this.loadSettings();
                 
                 // Show initial feedback (Task 6.3)
                 setTimeout(() => {
@@ -3338,6 +3368,184 @@ function app() {
         // Clear feedback history
         clearFeedbackHistory() {
             this.feedback.feedbackHistory = [];
+        },
+
+        // Settings panel management (Task 6.4)
+        toggleSettingsPanel() {
+            this.settings.panelOpen = !this.settings.panelOpen;
+        },
+
+        toggleManualMode() {
+            this.settings.manualMode = !this.settings.manualMode;
+            if (this.settings.manualMode) {
+                this.showFeedback('🔧 Manual mode enabled. You can now override automatic optimizations.', 'info', 4000);
+            } else {
+                this.showFeedback('🤖 Auto mode enabled. Optimizations will be applied automatically.', 'info', 4000);
+                this.resetAllOverrides();
+            }
+        },
+
+        setOverride(setting, value) {
+            if (this.settings.manualMode) {
+                this.settings.overrides[setting] = value;
+                this.applyOverrides();
+                this.showFeedback(`⚙️ ${setting} override set to ${value}`, 'info', 3000);
+            } else {
+                this.showFeedback('⚠️ Enable manual mode to set overrides', 'warning', 3000);
+            }
+        },
+
+        resetOverride(setting) {
+            this.settings.overrides[setting] = null;
+            this.applyOverrides();
+            this.showFeedback(`🔄 ${setting} override reset to auto`, 'info', 3000);
+        },
+
+        resetAllOverrides() {
+            Object.keys(this.settings.overrides).forEach(key => {
+                this.settings.overrides[key] = null;
+            });
+            this.applyOverrides();
+            this.showFeedback('🔄 All overrides reset to automatic', 'info', 3000);
+        },
+
+        applyOverrides() {
+            // Apply connection speed override
+            if (this.settings.overrides.connectionSpeed) {
+                this.simulateConnection(this.settings.overrides.connectionSpeed);
+            }
+
+            // Apply optimization level override
+            if (this.settings.overrides.optimizationLevel) {
+                this.optimizationLevel = this.settings.overrides.optimizationLevel;
+                this.updateConnectionStatus(this.currentLevel);
+            }
+
+            // Apply feature overrides
+            if (this.settings.overrides.enableCodeSplitting !== null) {
+                if (this.settings.overrides.enableCodeSplitting) {
+                    this.loadCodeForConnectionSpeed(this.currentLevel);
+                } else {
+                    this.unloadDynamicModules();
+                }
+            }
+
+            if (this.settings.overrides.enableLazyLoading !== null) {
+                if (this.settings.overrides.enableLazyLoading) {
+                    this.initLazyLoading();
+                } else {
+                    this.resetLazyLoading();
+                }
+            }
+
+            if (this.settings.overrides.enableCaching !== null) {
+                if (this.settings.overrides.enableCaching) {
+                    this.initCachingStrategy();
+                } else {
+                    this.resetCachingStrategy();
+                }
+            }
+
+            if (this.settings.overrides.enableServiceWorker !== null) {
+                if (this.settings.overrides.enableServiceWorker) {
+                    this.initServiceWorker();
+                } else {
+                    this.resetServiceWorker();
+                }
+            }
+        },
+
+        setPreference(preference, value) {
+            this.settings.preferences[preference] = value;
+            this.applyPreferences();
+            this.showFeedback(`⚙️ ${preference} preference updated`, 'info', 3000);
+        },
+
+        applyPreferences() {
+            // Apply feedback preference
+            if (!this.settings.preferences.showFeedback) {
+                this.feedback.showFeedback = false;
+            }
+
+            // Apply loading states preference
+            if (!this.settings.preferences.showLoadingStates) {
+                this.resetLoadingStates();
+            }
+
+            // Apply auto-optimize preference
+            if (!this.settings.preferences.autoOptimize) {
+                this.settings.manualMode = true;
+            }
+        },
+
+        saveSettings() {
+            const settingsData = {
+                manualMode: this.settings.manualMode,
+                overrides: this.settings.overrides,
+                preferences: this.settings.preferences,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('app-settings', JSON.stringify(settingsData));
+            this.showFeedback('💾 Settings saved successfully', 'success', 3000);
+        },
+
+        loadSettings() {
+            const savedSettings = localStorage.getItem('app-settings');
+            if (savedSettings) {
+                try {
+                    const settingsData = JSON.parse(savedSettings);
+                    this.settings.manualMode = settingsData.manualMode || false;
+                    this.settings.overrides = { ...this.settings.overrides, ...settingsData.overrides };
+                    this.settings.preferences = { ...this.settings.preferences, ...settingsData.preferences };
+                    this.applyOverrides();
+                    this.applyPreferences();
+                    this.showFeedback('📁 Settings loaded successfully', 'success', 3000);
+                } catch (error) {
+                    this.showErrorFeedback('Failed to load settings', 'Settings');
+                }
+            }
+        },
+
+        exportSettings() {
+            const settingsData = {
+                manualMode: this.settings.manualMode,
+                overrides: this.settings.overrides,
+                preferences: this.settings.preferences,
+                timestamp: new Date().toISOString(),
+                version: '1.0.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(settingsData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `app-settings-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            this.showFeedback('📤 Settings exported successfully', 'success', 3000);
+        },
+
+        importSettings(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const settingsData = JSON.parse(e.target.result);
+                        this.settings.manualMode = settingsData.manualMode || false;
+                        this.settings.overrides = { ...this.settings.overrides, ...settingsData.overrides };
+                        this.settings.preferences = { ...this.settings.preferences, ...settingsData.preferences };
+                        this.applyOverrides();
+                        this.applyPreferences();
+                        this.showFeedback('📥 Settings imported successfully', 'success', 3000);
+                    } catch (error) {
+                        this.showErrorFeedback('Failed to import settings', 'Settings');
+                    }
+                };
+                reader.readAsText(file);
+            }
         }
     }
 }
