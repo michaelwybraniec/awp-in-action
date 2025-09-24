@@ -14,7 +14,6 @@ function app() {
         },
         
         // UI state
-        mobileMenuOpen: false,
         lightweightMode: false,
         statusPanelOpen: false,
         feedbackPanelOpen: false,
