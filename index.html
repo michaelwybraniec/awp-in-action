@@ -1007,6 +1007,17 @@
                                     <span x-show="helpSystem.enabled">H</span>
                                 </span>
                             </button>
+                            
+                            <!-- Advanced Analytics Toggle -->
+                            <button @click="toggleAdvancedAnalytics()" 
+                                    class="text-xs px-2 py-1 rounded bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-colors duration-200"
+                                    :class="{ 'bg-indigo-200': advancedAnalytics.enabled }"
+                                    data-help="advanced-analytics">
+                                <span class="flex items-center space-x-1">
+                                    <span>📈</span>
+                                    <span x-show="advancedAnalytics.enabled">A</span>
+                                </span>
+                            </button>
                         </div>
 
                     </div>
@@ -2091,5 +2102,9 @@
     
     <!-- Help System (Task 7.6) -->
     <script type="module" src="help-system.js"></script>
+    
+    <!-- Advanced Performance Monitoring -->
+    <script type="module" src="advanced-performance-monitor.js"></script>
+    <script type="module" src="advanced-analytics-dashboard.js"></script>
 </body>
 </html>

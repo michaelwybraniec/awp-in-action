@@ -215,6 +215,13 @@ function app() {
                 enableKeyboardShortcuts: true
             }
         },
+        
+        // Advanced analytics (AWP Next)
+        advancedAnalytics: {
+            enabled: false,
+            monitor: null,
+            dashboard: null
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -483,6 +490,9 @@ function app() {
                 // Initialize help system (Task 7.6)
                 this.loadHelpSystemSettings();
                 this.initHelpSystem();
+                
+                // Initialize advanced analytics (AWP Next)
+                this.initAdvancedAnalytics();
                 
                 // Start metrics updates
                 setInterval(() => {
@@ -4538,6 +4548,51 @@ function app() {
                     console.error('Failed to load help system settings:', error);
                 }
             }
+        },
+        
+        // Advanced analytics management (AWP Next)
+        initAdvancedAnalytics() {
+            if (window.AdvancedPerformanceMonitor && window.AdvancedAnalyticsDashboard) {
+                this.advancedAnalytics.monitor = new window.AdvancedPerformanceMonitor({
+                    enableRealTimeAnalytics: true,
+                    enablePredictiveAnalytics: true,
+                    enablePerformanceInsights: true,
+                    enableUserBehaviorTracking: true,
+                    enableResourceOptimization: true,
+                    enablePerformanceBudget: true
+                });
+                
+                this.advancedAnalytics.dashboard = new window.AdvancedAnalyticsDashboard(this.advancedAnalytics.monitor);
+                
+                this.showFeedback('📈 Advanced analytics initialized', 'success', 3000);
+            } else {
+                console.log('Advanced analytics not available');
+            }
+        },
+        
+        toggleAdvancedAnalytics() {
+            if (this.advancedAnalytics.dashboard) {
+                if (this.advancedAnalytics.enabled) {
+                    this.advancedAnalytics.dashboard.hide();
+                    this.advancedAnalytics.enabled = false;
+                } else {
+                    this.advancedAnalytics.dashboard.show();
+                    this.advancedAnalytics.enabled = true;
+                }
+            } else {
+                this.initAdvancedAnalytics();
+                if (this.advancedAnalytics.dashboard) {
+                    this.advancedAnalytics.dashboard.show();
+                    this.advancedAnalytics.enabled = true;
+                }
+            }
+        },
+        
+        getAdvancedAnalyticsData() {
+            if (this.advancedAnalytics.monitor) {
+                return this.advancedAnalytics.monitor.exportData();
+            }
+            return null;
         }
     }
 }
