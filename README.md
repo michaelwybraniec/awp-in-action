@@ -2,6 +2,12 @@
 
 A comprehensive frontend application that automatically adapts to different network conditions and device capabilities to provide optimal user experience across all connection speeds.
 
+## 🔄 Project Status
+
+- Simplified UI per App Restoration 2.1–2.5: testing panel removed; grid focused on core.
+- Development caching behavior verified normal (2.6): no aggressive cache-busting headers.
+- Current focus: clearly demonstrating speed detection, auto-optimization, and connection status.
+
 ## 🚀 Features
 
 ### Core Optimizations
