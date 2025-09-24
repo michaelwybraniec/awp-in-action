@@ -2895,6 +2895,68 @@ function app() {
                 }
             }
             return 'No Simulation';
+        },
+
+        // Get performance metrics (Task 5.2)
+        getPerformanceMetrics() {
+            if (window.performanceMonitor) {
+                const metrics = window.performanceMonitor.getMetrics();
+                return {
+                    lcp: metrics.coreWebVitals.lcp,
+                    fid: metrics.coreWebVitals.fid,
+                    cls: metrics.coreWebVitals.cls,
+                    fcp: metrics.coreWebVitals.fcp,
+                    ttfb: metrics.coreWebVitals.ttfb,
+                    resourceCount: metrics.resourceMetrics.totalResources,
+                    totalSize: metrics.resourceMetrics.totalSize,
+                    loadTime: metrics.resourceMetrics.loadTime,
+                    cacheHitRate: metrics.resourceMetrics.cacheHitRate,
+                    errorRate: metrics.resourceMetrics.errorRate,
+                    frameRate: metrics.userExperience.animationFrameRate,
+                    memoryUsage: metrics.userExperience.memoryUsage
+                };
+            }
+            return null;
+        },
+
+        // Get performance score (Task 5.2)
+        getPerformanceScore() {
+            const metrics = this.getPerformanceMetrics();
+            if (!metrics) return 0;
+            
+            let score = 100;
+            
+            // LCP scoring (good: <2.5s, needs improvement: 2.5-4s, poor: >4s)
+            if (metrics.lcp) {
+                if (metrics.lcp > 4000) score -= 30;
+                else if (metrics.lcp > 2500) score -= 15;
+            }
+            
+            // FID scoring (good: <100ms, needs improvement: 100-300ms, poor: >300ms)
+            if (metrics.fid) {
+                if (metrics.fid > 300) score -= 25;
+                else if (metrics.fid > 100) score -= 10;
+            }
+            
+            // CLS scoring (good: <0.1, needs improvement: 0.1-0.25, poor: >0.25)
+            if (metrics.cls) {
+                if (metrics.cls > 0.25) score -= 20;
+                else if (metrics.cls > 0.1) score -= 10;
+            }
+            
+            // FCP scoring (good: <1.8s, needs improvement: 1.8-3s, poor: >3s)
+            if (metrics.fcp) {
+                if (metrics.fcp > 3000) score -= 15;
+                else if (metrics.fcp > 1800) score -= 8;
+            }
+            
+            // TTFB scoring (good: <800ms, needs improvement: 800-1800ms, poor: >1800ms)
+            if (metrics.ttfb) {
+                if (metrics.ttfb > 1800) score -= 10;
+                else if (metrics.ttfb > 800) score -= 5;
+            }
+            
+            return Math.max(0, Math.min(100, score));
         }
     }
 }
