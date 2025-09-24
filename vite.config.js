@@ -22,10 +22,7 @@ export default defineConfig(({ command, mode }) => {
         },
         output: {
           // Optimize chunk splitting for production
-          manualChunks: isProduction ? {
-            'alpine': ['alpinejs'],
-            'vendor': ['alpinejs']
-          } : undefined,
+          manualChunks: undefined,
           // Optimize asset naming
           assetFileNames: isProduction ? 'assets/[name]-[hash][extname]' : 'assets/[name][extname]',
           chunkFileNames: isProduction ? 'assets/[name]-[hash].js' : 'assets/[name].js',
