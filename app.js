@@ -36,6 +36,30 @@ function app() {
         intersectionObserver: null,
         lazyLoadThreshold: 0.1, // Default threshold
 
+        // Caching strategies state (Task 4.3)
+        cacheStrategies: {
+            slow: {
+                cacheTime: 24 * 60 * 60 * 1000, // 24 hours
+                maxCacheSize: 50 * 1024 * 1024, // 50MB
+                aggressiveCaching: true,
+                preloadCritical: true
+            },
+            medium: {
+                cacheTime: 4 * 60 * 60 * 1000, // 4 hours
+                maxCacheSize: 25 * 1024 * 1024, // 25MB
+                aggressiveCaching: false,
+                preloadCritical: true
+            },
+            fast: {
+                cacheTime: 30 * 60 * 1000, // 30 minutes
+                maxCacheSize: 10 * 1024 * 1024, // 10MB
+                aggressiveCaching: false,
+                preloadCritical: false
+            }
+        },
+        cache: new Map(),
+        currentCacheStrategy: null,
+
         // Super-efficient speed detection configuration (3G optimized)
         speedTestConfig: {
             testSizes: [256, 512], // Minimal sizes for 3G
@@ -156,6 +180,9 @@ function app() {
                 
                 // Initialize lazy loading (Task 4.2)
                 this.initLazyLoading();
+                
+                // Initialize caching strategy (Task 4.3)
+                this.initCachingStrategy();
             }, 0);
         },
 
@@ -1653,6 +1680,9 @@ function app() {
             // Reset and reinitialize lazy loading for new connection speed (Task 4.2)
             this.resetLazyLoading();
             
+            // Reset and reinitialize caching strategy for new connection speed (Task 4.3)
+            this.resetCachingStrategy();
+            
             console.log(`Connection simulated as ${speed}`);
         },
 
@@ -1991,6 +2021,209 @@ function app() {
 
             // Reinitialize lazy loading
             this.initLazyLoading();
+        },
+
+        // Caching strategies for different connection types (Task 4.3)
+        initCachingStrategy() {
+            // Set cache strategy based on current connection speed
+            this.setCacheStrategy();
+            
+            // Initialize cache management
+            this.initCacheManagement();
+            
+            // Preload critical resources if needed
+            this.preloadCriticalResources();
+            
+            console.log('Caching strategy initialized');
+        },
+
+        // Set cache strategy based on connection speed
+        setCacheStrategy() {
+            let strategyKey = 'medium'; // Default
+            
+            if (this.isSlowConnection) {
+                strategyKey = 'slow';
+            } else if (this.isFastConnection) {
+                strategyKey = 'fast';
+            }
+            
+            this.currentCacheStrategy = this.cacheStrategies[strategyKey];
+            console.log(`Cache strategy set to: ${strategyKey}`);
+        },
+
+        // Initialize cache management
+        initCacheManagement() {
+            // Clean expired cache entries
+            this.cleanExpiredCache();
+            
+            // Monitor cache size
+            this.monitorCacheSize();
+            
+            // Setup cache cleanup interval
+            this.setupCacheCleanup();
+        },
+
+        // Cache a resource
+        cacheResource(key, data, metadata = {}) {
+            const cacheEntry = {
+                data: data,
+                timestamp: Date.now(),
+                metadata: {
+                    size: this.calculateSize(data),
+                    type: metadata.type || 'unknown',
+                    priority: metadata.priority || 'normal',
+                    ...metadata
+                }
+            };
+            
+            // Check if we should cache based on strategy
+            if (this.shouldCache(cacheEntry)) {
+                this.cache.set(key, cacheEntry);
+                console.log(`Cached resource: ${key}`);
+            }
+        },
+
+        // Get a cached resource
+        getCachedResource(key) {
+            const entry = this.cache.get(key);
+            
+            if (!entry) {
+                return null;
+            }
+            
+            // Check if cache entry is still valid
+            if (this.isCacheEntryValid(entry)) {
+                console.log(`Cache hit: ${key}`);
+                return entry.data;
+            } else {
+                // Remove expired entry
+                this.cache.delete(key);
+                console.log(`Cache expired: ${key}`);
+                return null;
+            }
+        },
+
+        // Check if we should cache based on current strategy
+        shouldCache(entry) {
+            if (!this.currentCacheStrategy) {
+                return false;
+            }
+            
+            // Don't cache if it would exceed max cache size
+            if (this.getCurrentCacheSize() + entry.metadata.size > this.currentCacheStrategy.maxCacheSize) {
+                return false;
+            }
+            
+            // For fast connections, only cache high priority items
+            if (this.isFastConnection && entry.metadata.priority !== 'high') {
+                return false;
+            }
+            
+            return true;
+        },
+
+        // Check if cache entry is still valid
+        isCacheEntryValid(entry) {
+            const age = Date.now() - entry.timestamp;
+            return age < this.currentCacheStrategy.cacheTime;
+        },
+
+        // Calculate size of data
+        calculateSize(data) {
+            if (typeof data === 'string') {
+                return new Blob([data]).size;
+            } else if (data instanceof ArrayBuffer) {
+                return data.byteLength;
+            } else if (data instanceof Blob) {
+                return data.size;
+            } else {
+                return JSON.stringify(data).length;
+            }
+        },
+
+        // Get current cache size
+        getCurrentCacheSize() {
+            let totalSize = 0;
+            for (const [key, entry] of this.cache) {
+                totalSize += entry.metadata.size;
+            }
+            return totalSize;
+        },
+
+        // Clean expired cache entries
+        cleanExpiredCache() {
+            const now = Date.now();
+            for (const [key, entry] of this.cache) {
+                if (now - entry.timestamp > this.currentCacheStrategy.cacheTime) {
+                    this.cache.delete(key);
+                    console.log(`Cleaned expired cache: ${key}`);
+                }
+            }
+        },
+
+        // Monitor cache size and clean if needed
+        monitorCacheSize() {
+            const currentSize = this.getCurrentCacheSize();
+            const maxSize = this.currentCacheStrategy.maxCacheSize;
+            
+            if (currentSize > maxSize * 0.9) { // Clean when 90% full
+                this.cleanOldestCache();
+            }
+        },
+
+        // Clean oldest cache entries
+        cleanOldestCache() {
+            const entries = Array.from(this.cache.entries());
+            entries.sort((a, b) => a[1].timestamp - b[1].timestamp);
+            
+            // Remove oldest 25% of entries
+            const toRemove = Math.ceil(entries.length * 0.25);
+            for (let i = 0; i < toRemove; i++) {
+                this.cache.delete(entries[i][0]);
+            }
+            
+            console.log(`Cleaned ${toRemove} oldest cache entries`);
+        },
+
+        // Setup cache cleanup interval
+        setupCacheCleanup() {
+            // Clean cache every 5 minutes
+            setInterval(() => {
+                this.cleanExpiredCache();
+                this.monitorCacheSize();
+            }, 5 * 60 * 1000);
+        },
+
+        // Preload critical resources
+        async preloadCriticalResources() {
+            if (!this.currentCacheStrategy.preloadCritical) {
+                return;
+            }
+            
+            const criticalResources = [
+                { url: '/styles.css', type: 'css', priority: 'high' },
+                { url: '/app.js', type: 'js', priority: 'high' }
+            ];
+            
+            for (const resource of criticalResources) {
+                try {
+                    const response = await fetch(resource.url);
+                    const data = await response.text();
+                    this.cacheResource(resource.url, data, resource);
+                    console.log(`Preloaded critical resource: ${resource.url}`);
+                } catch (error) {
+                    console.error(`Failed to preload ${resource.url}:`, error);
+                }
+            }
+        },
+
+        // Reset caching strategy
+        resetCachingStrategy() {
+            // Clear current cache
+            this.cache.clear();
+            
+            // Reinitialize with new strategy
+            this.initCachingStrategy();
         }
     }
 }
