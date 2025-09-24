@@ -60,6 +60,30 @@ function app() {
         cache: new Map(),
         currentCacheStrategy: null,
 
+        // Bundle optimization state (Task 4.4)
+        bundleOptimization: {
+            slow: {
+                maxBundleSize: 50 * 1024, // 50KB
+                features: ['essential', 'basic'],
+                compression: 'aggressive',
+                minify: true
+            },
+            medium: {
+                maxBundleSize: 150 * 1024, // 150KB
+                features: ['essential', 'basic', 'core'],
+                compression: 'standard',
+                minify: true
+            },
+            fast: {
+                maxBundleSize: 500 * 1024, // 500KB
+                features: ['essential', 'basic', 'core', 'enhanced'],
+                compression: 'light',
+                minify: false
+            }
+        },
+        currentBundleConfig: null,
+        bundleSize: 0,
+
         // Super-efficient speed detection configuration (3G optimized)
         speedTestConfig: {
             testSizes: [256, 512], // Minimal sizes for 3G
@@ -183,6 +207,9 @@ function app() {
                 
                 // Initialize caching strategy (Task 4.3)
                 this.initCachingStrategy();
+                
+                // Initialize bundle optimization (Task 4.4)
+                this.initBundleOptimization();
             }, 0);
         },
 
@@ -1683,6 +1710,9 @@ function app() {
             // Reset and reinitialize caching strategy for new connection speed (Task 4.3)
             this.resetCachingStrategy();
             
+            // Reset and reinitialize bundle optimization for new connection speed (Task 4.4)
+            this.resetBundleOptimization();
+            
             console.log(`Connection simulated as ${speed}`);
         },
 
@@ -2224,6 +2254,187 @@ function app() {
             
             // Reinitialize with new strategy
             this.initCachingStrategy();
+        },
+
+        // Bundle size optimization for slow connections (Task 4.4)
+        initBundleOptimization() {
+            // Set bundle configuration based on connection speed
+            this.setBundleConfiguration();
+            
+            // Calculate current bundle size
+            this.calculateBundleSize();
+            
+            // Apply bundle optimizations
+            this.applyBundleOptimizations();
+            
+            console.log('Bundle optimization initialized');
+        },
+
+        // Set bundle configuration based on connection speed
+        setBundleConfiguration() {
+            let configKey = 'medium'; // Default
+            
+            if (this.isSlowConnection) {
+                configKey = 'slow';
+            } else if (this.isFastConnection) {
+                configKey = 'fast';
+            }
+            
+            this.currentBundleConfig = this.bundleOptimization[configKey];
+            console.log(`Bundle configuration set to: ${configKey}`);
+        },
+
+        // Calculate current bundle size
+        calculateBundleSize() {
+            // Simulate bundle size calculation
+            const baseSize = 25 * 1024; // 25KB base
+            let featureSize = 0;
+            
+            if (this.coreFeaturesEnabled) {
+                featureSize += 30 * 1024; // 30KB for core features
+            }
+            
+            if (this.enhancedFeaturesEnabled) {
+                featureSize += 50 * 1024; // 50KB for enhanced features
+            }
+            
+            this.bundleSize = baseSize + featureSize;
+            console.log(`Current bundle size: ${this.bundleSize} bytes`);
+        },
+
+        // Apply bundle optimizations
+        applyBundleOptimizations() {
+            // Disable features that exceed bundle size limit
+            this.optimizeFeatureLoading();
+            
+            // Apply compression settings
+            this.applyCompressionSettings();
+            
+            // Apply minification settings
+            this.applyMinificationSettings();
+            
+            // Monitor bundle size
+            this.monitorBundleSize();
+        },
+
+        // Optimize feature loading based on bundle size
+        optimizeFeatureLoading() {
+            const maxSize = this.currentBundleConfig.maxBundleSize;
+            
+            if (this.bundleSize > maxSize) {
+                console.log(`Bundle size (${this.bundleSize}) exceeds limit (${maxSize}), optimizing...`);
+                
+                // Disable enhanced features if bundle is too large
+                if (this.enhancedFeaturesEnabled && this.bundleSize > maxSize * 0.8) {
+                    this.enhancedFeaturesEnabled = false;
+                    console.log('Disabled enhanced features to reduce bundle size');
+                }
+                
+                // Disable core features if still too large
+                if (this.coreFeaturesEnabled && this.bundleSize > maxSize * 0.9) {
+                    this.coreFeaturesEnabled = false;
+                    console.log('Disabled core features to reduce bundle size');
+                }
+                
+                // Recalculate bundle size
+                this.calculateBundleSize();
+            }
+        },
+
+        // Apply compression settings
+        applyCompressionSettings() {
+            const compression = this.currentBundleConfig.compression;
+            
+            switch(compression) {
+                case 'aggressive':
+                    this.enableAggressiveCompression();
+                    break;
+                case 'standard':
+                    this.enableStandardCompression();
+                    break;
+                case 'light':
+                    this.enableLightCompression();
+                    break;
+            }
+        },
+
+        // Enable aggressive compression for slow connections
+        enableAggressiveCompression() {
+            // Simulate aggressive compression
+            this.bundleSize = Math.floor(this.bundleSize * 0.6); // 40% reduction
+            console.log('Applied aggressive compression');
+        },
+
+        // Enable standard compression for medium connections
+        enableStandardCompression() {
+            // Simulate standard compression
+            this.bundleSize = Math.floor(this.bundleSize * 0.8); // 20% reduction
+            console.log('Applied standard compression');
+        },
+
+        // Enable light compression for fast connections
+        enableLightCompression() {
+            // Simulate light compression
+            this.bundleSize = Math.floor(this.bundleSize * 0.95); // 5% reduction
+            console.log('Applied light compression');
+        },
+
+        // Apply minification settings
+        applyMinificationSettings() {
+            if (this.currentBundleConfig.minify) {
+                // Simulate minification
+                this.bundleSize = Math.floor(this.bundleSize * 0.9); // 10% reduction
+                console.log('Applied minification');
+            }
+        },
+
+        // Monitor bundle size
+        monitorBundleSize() {
+            const maxSize = this.currentBundleConfig.maxBundleSize;
+            const percentage = (this.bundleSize / maxSize) * 100;
+            
+            if (percentage > 90) {
+                console.warn(`Bundle size is ${percentage.toFixed(1)}% of limit`);
+                this.showBundleWarning(percentage);
+            } else {
+                console.log(`Bundle size is ${percentage.toFixed(1)}% of limit`);
+            }
+        },
+
+        // Show bundle size warning
+        showBundleWarning(percentage) {
+            const warning = document.createElement('div');
+            warning.className = 'bundle-warning';
+            warning.textContent = `Bundle size warning: ${percentage.toFixed(1)}% of limit`;
+            warning.style.cssText = `
+                position: fixed;
+                top: 120px;
+                right: 20px;
+                background: #f59e0b;
+                color: white;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-size: 12px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            document.body.appendChild(warning);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                warning.remove();
+            }, 5000);
+        },
+
+        // Reset bundle optimization
+        resetBundleOptimization() {
+            // Reset feature flags
+            this.coreFeaturesEnabled = false;
+            this.enhancedFeaturesEnabled = false;
+            
+            // Reinitialize bundle optimization
+            this.initBundleOptimization();
         }
     }
 }

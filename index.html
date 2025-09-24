@@ -1164,33 +1164,37 @@
                         <div class="flex items-center mb-4">
                             <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center mr-3">
                                 <span class="text-white text-sm">📊</span>
-                            </div>
+                                        </div>
                             <h2 class="text-lg sm:text-xl font-bold text-amber-900">Connection Status</h2>
-                        </div>
+                                            </div>
                         <div class="space-y-4">
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Speed:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="connectionSpeed"></span>
-                                </div>
+                                        </div>
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Optimization:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="optimizationLevel"></span>
-                                </div>
+                                                </div>
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Last Check:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="lastUpdated"></span>
-                                </div>
+                                                </div>
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Cache Size:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="getCurrentCacheSize() + ' bytes'"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+                                            </div>
+                                <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
+                                    <span class="text-sm text-amber-700 font-medium">Bundle Size:</span>
+                                    <span class="text-sm font-bold text-amber-900" x-text="bundleSize + ' bytes'"></span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+
+                            </div>
+                        </div>
         </main>
 
         <!-- Footer -->
