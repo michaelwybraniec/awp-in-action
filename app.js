@@ -114,6 +114,14 @@ function app() {
         currentResourceHintConfig: null,
         preloadedResources: new Set(),
 
+        // Service worker state (Task 4.6)
+        serviceWorker: {
+            registered: false,
+            strategy: 'medium',
+            offlineMode: false,
+            backgroundSync: false
+        },
+
         // Super-efficient speed detection configuration (3G optimized)
         speedTestConfig: {
             testSizes: [256, 512], // Minimal sizes for 3G
@@ -243,6 +251,9 @@ function app() {
                 
                 // Initialize resource hints (Task 4.5)
                 this.initResourceHints();
+                
+                // Initialize service worker (Task 4.6)
+                this.initServiceWorker();
             }, 0);
         },
 
@@ -1749,6 +1760,9 @@ function app() {
             // Reset and reinitialize resource hints for new connection speed (Task 4.5)
             this.resetResourceHints();
             
+            // Reset and reinitialize service worker for new connection speed (Task 4.6)
+            this.resetServiceWorker();
+            
             console.log(`Connection simulated as ${speed}`);
         },
 
@@ -2667,6 +2681,209 @@ function app() {
             
             // Reinitialize with new configuration
             this.initResourceHints();
+        },
+
+        // Service worker implementation (Task 4.6)
+        initServiceWorker() {
+            // Check if service workers are supported
+            if (!('serviceWorker' in navigator)) {
+                console.log('Service workers not supported');
+                return;
+            }
+            
+            // Register service worker
+            this.registerServiceWorker();
+            
+            // Setup service worker message handling
+            this.setupServiceWorkerMessaging();
+            
+            // Monitor online/offline status
+            this.monitorConnectionStatus();
+            
+            console.log('Service worker initialized');
+        },
+
+        // Register service worker
+        async registerServiceWorker() {
+            try {
+                const registration = await navigator.serviceWorker.register('/sw.js');
+                this.serviceWorker.registered = true;
+                
+                console.log('Service worker registered:', registration);
+                
+                // Handle service worker updates
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            console.log('New service worker available');
+                            this.showServiceWorkerUpdate();
+                        }
+                    });
+                });
+                
+            } catch (error) {
+                console.error('Service worker registration failed:', error);
+            }
+        },
+
+        // Setup service worker messaging
+        setupServiceWorkerMessaging() {
+            // Listen for messages from service worker
+            navigator.serviceWorker.addEventListener('message', event => {
+                if (event.data.type === 'STRATEGY_UPDATED') {
+                    this.serviceWorker.strategy = event.data.strategy;
+                    console.log('Service worker strategy updated to:', event.data.strategy);
+                }
+            });
+            
+            // Send strategy updates to service worker
+            this.updateServiceWorkerStrategy();
+        },
+
+        // Update service worker strategy based on connection speed
+        updateServiceWorkerStrategy() {
+            if (!this.serviceWorker.registered) {
+                return;
+            }
+            
+            let strategy = 'medium'; // Default
+            
+            if (this.isSlowConnection) {
+                strategy = 'slow';
+            } else if (this.isFastConnection) {
+                strategy = 'fast';
+            }
+            
+            if (strategy !== this.serviceWorker.strategy) {
+                this.serviceWorker.strategy = strategy;
+                
+                // Send message to service worker
+                if (navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({
+                        type: 'UPDATE_STRATEGY',
+                        strategy: strategy
+                    });
+                }
+                
+                console.log('Service worker strategy updated to:', strategy);
+            }
+        },
+
+        // Monitor connection status
+        monitorConnectionStatus() {
+            // Monitor online/offline events
+            window.addEventListener('online', () => {
+                this.serviceWorker.offlineMode = false;
+                console.log('Connection restored');
+                this.updateDisplay();
+            });
+            
+            window.addEventListener('offline', () => {
+                this.serviceWorker.offlineMode = true;
+                console.log('Connection lost - offline mode');
+                this.updateDisplay();
+            });
+            
+            // Check initial connection status
+            this.serviceWorker.offlineMode = !navigator.onLine;
+        },
+
+        // Show service worker update notification
+        showServiceWorkerUpdate() {
+            // Create update notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-blue-500 text-white p-4 rounded-lg shadow-lg z-50';
+            notification.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div>
+                        <h3 class="font-semibold">App Update Available</h3>
+                        <p class="text-sm">A new version is ready to install.</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove(); window.location.reload();" 
+                            class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-sm">
+                        Update
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 10 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 10000);
+        },
+
+        // Enable background sync
+        enableBackgroundSync() {
+            if (!('serviceWorker' in navigator) || !('sync' in window.ServiceWorkerRegistration.prototype)) {
+                console.log('Background sync not supported');
+                return;
+            }
+            
+            navigator.serviceWorker.ready.then(registration => {
+                return registration.sync.register('background-sync');
+            }).then(() => {
+                this.serviceWorker.backgroundSync = true;
+                console.log('Background sync enabled');
+            }).catch(error => {
+                console.error('Background sync registration failed:', error);
+            });
+        },
+
+        // Cache resources for offline use
+        async cacheResourcesForOffline() {
+            if (!this.serviceWorker.registered) {
+                return;
+            }
+            
+            const resourcesToCache = [
+                '/',
+                '/index.html',
+                '/styles.css',
+                '/app.js'
+            ];
+            
+            try {
+                // Send cache request to service worker
+                if (navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({
+                        type: 'CACHE_RESOURCES',
+                        resources: resourcesToCache
+                    });
+                }
+                
+                console.log('Resources queued for offline caching');
+            } catch (error) {
+                console.error('Failed to cache resources:', error);
+            }
+        },
+
+        // Get service worker status
+        getServiceWorkerStatus() {
+            if (!this.serviceWorker.registered) {
+                return 'Not Registered';
+            }
+            
+            if (this.serviceWorker.offlineMode) {
+                return 'Offline Mode';
+            }
+            
+            return `Strategy: ${this.serviceWorker.strategy}`;
+        },
+
+        // Reset service worker
+        resetServiceWorker() {
+            // Update strategy based on current connection speed
+            this.updateServiceWorkerStrategy();
+            
+            // Cache resources if offline
+            if (this.serviceWorker.offlineMode) {
+                this.cacheResourcesForOffline();
+            }
         }
     }
 }
