@@ -1123,17 +1123,19 @@
     </style>
     
     <!-- Tailwind CSS will be loaded dynamically for fast connections -->
-    <script type="module" defer src="node_modules/alpinejs/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         // Alpine.js configuration
         document.addEventListener('alpine:init', () => {
             console.log('Alpine.js initialized');
+            // Register the app function with Alpine.js
+            Alpine.data('app', app);
         });
     </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body class="optimization-medium">
-    <div id="app" x-data="app()">
+    <div id="app" x-data="app()" x-init="init()">
         <!-- Mobile Loading Bar -->
         <div class="mobile-loading" x-show="isLoading"></div>
         
