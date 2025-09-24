@@ -4911,6 +4911,9 @@ function app() {
     }
 }
 
+// Make app function available globally for Alpine.js
+window.app = app;
+
 // Export for module systems if needed
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { app };
