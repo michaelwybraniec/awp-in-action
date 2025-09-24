@@ -72,6 +72,40 @@ function app() {
                 saveSettings: true
             }
         },
+        
+        // Accessibility features (Task 6.5)
+        accessibility: {
+            panelOpen: false,
+            features: {
+                highContrast: false,
+                reducedMotion: false,
+                largeText: false,
+                screenReader: false,
+                keyboardNavigation: true,
+                focusIndicators: true,
+                skipLinks: true,
+                ariaLabels: true,
+                semanticHTML: true,
+                colorBlindSupport: false
+            },
+            preferences: {
+                announceChanges: true,
+                announceLoading: true,
+                announceErrors: true,
+                announceSuccess: true,
+                autoFocus: true,
+                tabOrder: 'logical',
+                focusTrap: true
+            },
+            shortcuts: {
+                toggleHighContrast: 'Alt+H',
+                toggleReducedMotion: 'Alt+M',
+                toggleLargeText: 'Alt+T',
+                skipToContent: 'Alt+S',
+                openAccessibility: 'Alt+A',
+                openSettings: 'Alt+O'
+            }
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -316,6 +350,13 @@ function app() {
                 
                 // Load saved settings (Task 6.4)
                 this.loadSettings();
+                
+                // Initialize accessibility features (Task 6.5)
+                this.detectAccessibilityNeeds();
+                this.loadAccessibilitySettings();
+                this.setupKeyboardShortcuts();
+                this.setupAutoFocus();
+                this.setupTabOrder();
                 
                 // Show initial feedback (Task 6.3)
                 setTimeout(() => {
@@ -3545,6 +3586,271 @@ function app() {
                     }
                 };
                 reader.readAsText(file);
+            }
+        },
+
+        // Accessibility management (Task 6.5)
+        toggleAccessibilityPanel() {
+            this.accessibility.panelOpen = !this.accessibility.panelOpen;
+        },
+
+        toggleAccessibilityFeature(feature) {
+            this.accessibility.features[feature] = !this.accessibility.features[feature];
+            this.applyAccessibilityFeatures();
+            this.announceAccessibilityChange(feature, this.accessibility.features[feature]);
+        },
+
+        setAccessibilityPreference(preference, value) {
+            this.accessibility.preferences[preference] = value;
+            this.applyAccessibilityPreferences();
+            this.announceAccessibilityChange(preference, value);
+        },
+
+        applyAccessibilityFeatures() {
+            const body = document.body;
+            const html = document.documentElement;
+            
+            // High contrast mode
+            if (this.accessibility.features.highContrast) {
+                body.classList.add('high-contrast');
+                html.setAttribute('data-theme', 'high-contrast');
+            } else {
+                body.classList.remove('high-contrast');
+                html.removeAttribute('data-theme');
+            }
+            
+            // Reduced motion
+            if (this.accessibility.features.reducedMotion) {
+                body.classList.add('reduced-motion');
+                html.setAttribute('data-motion', 'reduced');
+            } else {
+                body.classList.remove('reduced-motion');
+                html.removeAttribute('data-motion');
+            }
+            
+            // Large text
+            if (this.accessibility.features.largeText) {
+                body.classList.add('large-text');
+                html.setAttribute('data-text-size', 'large');
+            } else {
+                body.classList.remove('large-text');
+                html.removeAttribute('data-text-size');
+            }
+            
+            // Color blind support
+            if (this.accessibility.features.colorBlindSupport) {
+                body.classList.add('colorblind-support');
+                html.setAttribute('data-colorblind', 'enabled');
+            } else {
+                body.classList.remove('colorblind-support');
+                html.removeAttribute('data-colorblind');
+            }
+            
+            // Focus indicators
+            if (this.accessibility.features.focusIndicators) {
+                body.classList.add('focus-indicators');
+            } else {
+                body.classList.remove('focus-indicators');
+            }
+            
+            // Screen reader optimizations
+            if (this.accessibility.features.screenReader) {
+                body.classList.add('screen-reader-optimized');
+                this.optimizeForScreenReader();
+            } else {
+                body.classList.remove('screen-reader-optimized');
+            }
+        },
+
+        applyAccessibilityPreferences() {
+            // Announce changes preference
+            if (!this.accessibility.preferences.announceChanges) {
+                this.feedback.showFeedback = false;
+            }
+            
+            // Auto focus preference
+            if (this.accessibility.preferences.autoFocus) {
+                this.setupAutoFocus();
+            }
+            
+            // Tab order preference
+            this.setupTabOrder();
+        },
+
+        optimizeForScreenReader() {
+            // Add screen reader specific optimizations
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                if (!img.getAttribute('alt')) {
+                    img.setAttribute('alt', 'Image');
+                }
+            });
+            
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                if (!button.getAttribute('aria-label') && !button.textContent.trim()) {
+                    button.setAttribute('aria-label', 'Button');
+                }
+            });
+            
+            // Add live regions for dynamic content
+            if (!document.getElementById('live-region')) {
+                const liveRegion = document.createElement('div');
+                liveRegion.id = 'live-region';
+                liveRegion.setAttribute('aria-live', 'polite');
+                liveRegion.setAttribute('aria-atomic', 'true');
+                liveRegion.className = 'sr-only';
+                document.body.appendChild(liveRegion);
+            }
+        },
+
+        announceAccessibilityChange(feature, enabled) {
+            if (this.accessibility.preferences.announceChanges) {
+                const status = enabled ? 'enabled' : 'disabled';
+                const message = `♿ ${feature} ${status}`;
+                this.showFeedback(message, 'info', 3000);
+                
+                // Announce to screen readers
+                this.announceToScreenReader(message);
+            }
+        },
+
+        announceToScreenReader(message) {
+            const liveRegion = document.getElementById('live-region');
+            if (liveRegion) {
+                liveRegion.textContent = message;
+                setTimeout(() => {
+                    liveRegion.textContent = '';
+                }, 1000);
+            }
+        },
+
+        setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                // Alt + H: Toggle high contrast
+                if (e.altKey && e.key === 'h') {
+                    e.preventDefault();
+                    this.toggleAccessibilityFeature('highContrast');
+                }
+                
+                // Alt + M: Toggle reduced motion
+                if (e.altKey && e.key === 'm') {
+                    e.preventDefault();
+                    this.toggleAccessibilityFeature('reducedMotion');
+                }
+                
+                // Alt + T: Toggle large text
+                if (e.altKey && e.key === 't') {
+                    e.preventDefault();
+                    this.toggleAccessibilityFeature('largeText');
+                }
+                
+                // Alt + S: Skip to content
+                if (e.altKey && e.key === 's') {
+                    e.preventDefault();
+                    this.skipToContent();
+                }
+                
+                // Alt + A: Open accessibility panel
+                if (e.altKey && e.key === 'a') {
+                    e.preventDefault();
+                    this.toggleAccessibilityPanel();
+                }
+                
+                // Alt + O: Open settings panel
+                if (e.altKey && e.key === 'o') {
+                    e.preventDefault();
+                    this.toggleSettingsPanel();
+                }
+            });
+        },
+
+        skipToContent() {
+            const mainContent = document.querySelector('main');
+            if (mainContent) {
+                mainContent.focus();
+                mainContent.scrollIntoView();
+                this.announceToScreenReader('Skipped to main content');
+            }
+        },
+
+        setupAutoFocus() {
+            // Focus management for accessibility
+            const focusableElements = document.querySelectorAll(
+                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            );
+            
+            focusableElements.forEach(element => {
+                element.addEventListener('focus', () => {
+                    element.classList.add('focused');
+                });
+                
+                element.addEventListener('blur', () => {
+                    element.classList.remove('focused');
+                });
+            });
+        },
+
+        setupTabOrder() {
+            // Ensure logical tab order
+            const focusableElements = document.querySelectorAll(
+                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            );
+            
+            focusableElements.forEach((element, index) => {
+                if (!element.hasAttribute('tabindex')) {
+                    element.setAttribute('tabindex', index + 1);
+                }
+            });
+        },
+
+        detectAccessibilityNeeds() {
+            // Detect user's accessibility preferences
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.accessibility.features.reducedMotion = true;
+            }
+            
+            if (window.matchMedia('(prefers-contrast: high)').matches) {
+                this.accessibility.features.highContrast = true;
+            }
+            
+            if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                // Could implement dark mode support here
+            }
+            
+            // Detect screen reader
+            if (navigator.userAgent.includes('NVDA') || 
+                navigator.userAgent.includes('JAWS') || 
+                navigator.userAgent.includes('VoiceOver')) {
+                this.accessibility.features.screenReader = true;
+            }
+            
+            this.applyAccessibilityFeatures();
+        },
+
+        saveAccessibilitySettings() {
+            const accessibilityData = {
+                features: this.accessibility.features,
+                preferences: this.accessibility.preferences,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('accessibility-settings', JSON.stringify(accessibilityData));
+            this.showFeedback('♿ Accessibility settings saved', 'success', 3000);
+        },
+
+        loadAccessibilitySettings() {
+            const savedSettings = localStorage.getItem('accessibility-settings');
+            if (savedSettings) {
+                try {
+                    const accessibilityData = JSON.parse(savedSettings);
+                    this.accessibility.features = { ...this.accessibility.features, ...accessibilityData.features };
+                    this.accessibility.preferences = { ...this.accessibility.preferences, ...accessibilityData.preferences };
+                    this.applyAccessibilityFeatures();
+                    this.applyAccessibilityPreferences();
+                } catch (error) {
+                    console.error('Failed to load accessibility settings:', error);
+                }
             }
         }
     }

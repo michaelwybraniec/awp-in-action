@@ -723,6 +723,123 @@
             100% { transform: rotate(360deg); }
         }
 
+        /* Accessibility features (Task 6.5) */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* High contrast mode */
+        .high-contrast {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --border-color: #ffffff;
+            --accent-color: #ffff00;
+        }
+
+        .high-contrast * {
+            background-color: var(--bg-color) !important;
+            color: var(--text-color) !important;
+            border-color: var(--border-color) !important;
+        }
+
+        .high-contrast button,
+        .high-contrast input,
+        .high-contrast select {
+            border: 2px solid var(--border-color) !important;
+        }
+
+        .high-contrast button:hover,
+        .high-contrast input:hover,
+        .high-contrast select:hover {
+            background-color: var(--accent-color) !important;
+            color: var(--bg-color) !important;
+        }
+
+        /* Reduced motion */
+        .reduced-motion *,
+        .reduced-motion *::before,
+        .reduced-motion *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        /* Large text */
+        .large-text {
+            font-size: 1.2em;
+        }
+
+        .large-text h1 { font-size: 2.5em; }
+        .large-text h2 { font-size: 2em; }
+        .large-text h3 { font-size: 1.75em; }
+        .large-text h4 { font-size: 1.5em; }
+        .large-text h5 { font-size: 1.25em; }
+        .large-text h6 { font-size: 1.1em; }
+
+        /* Color blind support */
+        .colorblind-support .connection-indicator.slow {
+            background-color: #8B0000 !important; /* Dark red */
+        }
+
+        .colorblind-support .connection-indicator.medium {
+            background-color: #FF8C00 !important; /* Dark orange */
+        }
+
+        .colorblind-support .connection-indicator.fast {
+            background-color: #006400 !important; /* Dark green */
+        }
+
+        /* Focus indicators */
+        .focus-indicators *:focus {
+            outline: 3px solid #0066cc !important;
+            outline-offset: 2px !important;
+        }
+
+        .focus-indicators button:focus,
+        .focus-indicators input:focus,
+        .focus-indicators select:focus {
+            box-shadow: 0 0 0 3px #0066cc !important;
+        }
+
+        /* Screen reader optimizations */
+        .screen-reader-optimized .visual-component {
+            border: 1px solid #ccc;
+        }
+
+        .screen-reader-optimized .component-visual {
+            display: none;
+        }
+
+        .screen-reader-optimized .component-description {
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        /* Skip link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: #000;
+            color: #fff;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .skip-link:focus {
+            top: 6px;
+        }
+
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -778,6 +895,9 @@
 </head>
 <body class="optimization-medium">
     <div id="app" x-data="app()">
+        <!-- Skip Link for Accessibility -->
+        <a href="#main-content" class="skip-link">Skip to main content</a>
+        
         <!-- App Header -->
         <header class="bg-white shadow-md sticky top-0 z-50">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -892,6 +1012,18 @@
                                 <span class="flex items-center space-x-1">
                                     <span>⚙️</span>
                                     <span x-show="settings.manualMode">M</span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <!-- Accessibility Panel Toggle -->
+                        <div class="flex items-center space-x-2">
+                            <button @click="toggleAccessibilityPanel()" 
+                                    class="text-xs px-2 py-1 rounded bg-green-100 text-green-700 hover:bg-green-200 transition-colors duration-200"
+                                    :class="{ 'bg-green-200': accessibility.panelOpen }">
+                                <span class="flex items-center space-x-1">
+                                    <span>♿</span>
+                                    <span x-show="accessibility.features.highContrast || accessibility.features.reducedMotion || accessibility.features.largeText">A</span>
                                 </span>
                             </button>
                         </div>
@@ -1478,8 +1610,157 @@
             </div>
         </div>
 
+        <!-- Accessibility Panel -->
+        <div x-show="accessibility.panelOpen" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 transform -translate-y-2"
+             x-transition:enter-end="opacity-100 transform translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 transform translate-y-0"
+             x-transition:leave-end="opacity-0 transform -translate-y-2"
+             class="fixed top-20 left-4 bg-white border border-gray-200 rounded-lg shadow-lg p-6 z-40 max-w-md w-full mx-4 max-h-[80vh] overflow-y-auto"
+             @click.away="accessibility.panelOpen = false">
+            <div class="space-y-6">
+                <!-- Header -->
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-800">♿ Accessibility</h3>
+                    <button @click="accessibility.panelOpen = false" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Accessibility Features -->
+                <div class="space-y-4">
+                    <h4 class="text-sm font-medium text-gray-900">Accessibility Features</h4>
+                    
+                    <div class="space-y-3">
+                        <!-- High Contrast -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm text-gray-700">High Contrast</span>
+                                <p class="text-xs text-gray-500">Enhanced color contrast</p>
+                            </div>
+                            <button @click="toggleAccessibilityFeature('highContrast')" 
+                                    class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                                    :class="accessibility.features.highContrast ? 'bg-blue-600' : 'bg-gray-200'">
+                                <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                      :class="accessibility.features.highContrast ? 'translate-x-5' : 'translate-x-1'"></span>
+                            </button>
+                        </div>
+
+                        <!-- Reduced Motion -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm text-gray-700">Reduced Motion</span>
+                                <p class="text-xs text-gray-500">Minimize animations</p>
+                            </div>
+                            <button @click="toggleAccessibilityFeature('reducedMotion')" 
+                                    class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                                    :class="accessibility.features.reducedMotion ? 'bg-blue-600' : 'bg-gray-200'">
+                                <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                      :class="accessibility.features.reducedMotion ? 'translate-x-5' : 'translate-x-1'"></span>
+                            </button>
+                        </div>
+
+                        <!-- Large Text -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm text-gray-700">Large Text</span>
+                                <p class="text-xs text-gray-500">Increase text size</p>
+                            </div>
+                            <button @click="toggleAccessibilityFeature('largeText')" 
+                                    class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                                    :class="accessibility.features.largeText ? 'bg-blue-600' : 'bg-gray-200'">
+                                <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                      :class="accessibility.features.largeText ? 'translate-x-5' : 'translate-x-1'"></span>
+                            </button>
+                        </div>
+
+                        <!-- Color Blind Support -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm text-gray-700">Color Blind Support</span>
+                                <p class="text-xs text-gray-500">Alternative color schemes</p>
+                            </div>
+                            <button @click="toggleAccessibilityFeature('colorBlindSupport')" 
+                                    class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                                    :class="accessibility.features.colorBlindSupport ? 'bg-blue-600' : 'bg-gray-200'">
+                                <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                      :class="accessibility.features.colorBlindSupport ? 'translate-x-5' : 'translate-x-1'"></span>
+                            </button>
+                        </div>
+
+                        <!-- Screen Reader -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm text-gray-700">Screen Reader</span>
+                                <p class="text-xs text-gray-500">Optimize for screen readers</p>
+                            </div>
+                            <button @click="toggleAccessibilityFeature('screenReader')" 
+                                    class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                                    :class="accessibility.features.screenReader ? 'bg-blue-600' : 'bg-gray-200'">
+                                <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                      :class="accessibility.features.screenReader ? 'translate-x-5' : 'translate-x-1'"></span>
+                            </button>
+                        </div>
+
+                        <!-- Focus Indicators -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm text-gray-700">Focus Indicators</span>
+                                <p class="text-xs text-gray-500">Enhanced focus visibility</p>
+                            </div>
+                            <button @click="toggleAccessibilityFeature('focusIndicators')" 
+                                    class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                                    :class="accessibility.features.focusIndicators ? 'bg-blue-600' : 'bg-gray-200'">
+                                <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                      :class="accessibility.features.focusIndicators ? 'translate-x-5' : 'translate-x-1'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keyboard Shortcuts -->
+                <div class="space-y-4">
+                    <h4 class="text-sm font-medium text-gray-900">Keyboard Shortcuts</h4>
+                    <div class="space-y-2 text-xs text-gray-600">
+                        <div class="flex justify-between">
+                            <span>Alt + H</span>
+                            <span>Toggle High Contrast</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Alt + M</span>
+                            <span>Toggle Reduced Motion</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Alt + T</span>
+                            <span>Toggle Large Text</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Alt + S</span>
+                            <span>Skip to Content</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Alt + A</span>
+                            <span>Open Accessibility</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="border-t pt-4">
+                    <button @click="saveAccessibilitySettings()" 
+                            class="w-full px-3 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                        Save Accessibility Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- Main Content -->
-        <main class="main flex-1">
+        <main id="main-content" class="main flex-1" tabindex="-1">
             <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <!-- Dynamic 4x Flexible Grid Layout -->
                 <div class="dynamic-grid-4x">
@@ -1489,7 +1770,7 @@
                             <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
                                 <span class="text-white text-sm">📡</span>
                             </div>
-                            <h2 class="text-lg sm:text-xl font-bold text-blue-900">Connection Information</h2>
+                            <h2 class="text-lg sm:text-xl font-bold text-blue-900" id="connection-info">Connection Information</h2>
                         </div>
                         <div class="space-y-4">
                                 <div class="bg-gray-50 p-4 rounded transition-all duration-300"
