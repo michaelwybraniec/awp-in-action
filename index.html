@@ -717,7 +717,7 @@
             }
         }
         
-        /* Touch-friendly improvements for mobile */
+        /* Advanced Mobile Enhancements */
         @media (max-width: 768px) {
             /* Make buttons and interactive elements touch-friendly */
             button, .btn, .grid-item {
@@ -746,6 +746,153 @@
             button:focus, .btn:focus, .grid-item:focus {
                 outline: 2px solid #3b82f6;
                 outline-offset: 2px;
+            }
+            
+            /* Advanced Mobile Gestures */
+            .grid-item {
+                touch-action: manipulation;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-touch-callout: none;
+            }
+            
+            /* Mobile-specific animations */
+            .grid-item {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                transform-origin: center;
+            }
+            
+            .grid-item:active {
+                transform: scale(0.98);
+                transition: transform 0.1s ease;
+            }
+            
+            /* Mobile pull-to-refresh indicator */
+            .pull-to-refresh {
+                position: fixed;
+                top: -60px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(59, 130, 246, 0.9);
+                color: white;
+                padding: 10px 20px;
+                border-radius: 20px;
+                font-size: 14px;
+                z-index: 1000;
+                transition: top 0.3s ease;
+            }
+            
+            .pull-to-refresh.show {
+                top: 20px;
+            }
+            
+            /* Mobile floating action button */
+            .mobile-fab {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                width: 56px;
+                height: 56px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-size: 24px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 1000;
+                transition: all 0.3s ease;
+                border: none;
+                cursor: pointer;
+            }
+            
+            .mobile-fab:active {
+                transform: scale(0.95);
+            }
+            
+            /* Mobile bottom navigation */
+            .mobile-bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(10px);
+                border-top: 1px solid rgba(0,0,0,0.1);
+                display: flex;
+                justify-content: space-around;
+                padding: 10px 0;
+                z-index: 1000;
+            }
+            
+            .mobile-nav-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 8px;
+                color: #666;
+                text-decoration: none;
+                font-size: 12px;
+                transition: color 0.3s ease;
+            }
+            
+            .mobile-nav-item.active {
+                color: #3b82f6;
+            }
+            
+            .mobile-nav-icon {
+                font-size: 20px;
+                margin-bottom: 4px;
+            }
+            
+            /* Mobile card enhancements */
+            .grid-item {
+                border-radius: 16px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255,255,255,0.2);
+            }
+            
+            /* Mobile swipe indicators */
+            .swipe-indicator {
+                position: absolute;
+                top: 50%;
+                right: 10px;
+                transform: translateY(-50%);
+                color: rgba(255,255,255,0.6);
+                font-size: 20px;
+                animation: swipeHint 2s infinite;
+            }
+            
+            @keyframes swipeHint {
+                0%, 100% { opacity: 0.6; transform: translateY(-50%) translateX(0); }
+                50% { opacity: 1; transform: translateY(-50%) translateX(-5px); }
+            }
+            
+            /* Mobile performance optimizations */
+            .grid-item img {
+                loading: lazy;
+                decoding: async;
+            }
+            
+            /* Mobile-specific loading states */
+            .mobile-loading {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+                z-index: 1001;
+                transform: translateX(-100%);
+                animation: mobileLoading 2s ease-in-out infinite;
+            }
+            
+            @keyframes mobileLoading {
+                0% { transform: translateX(-100%); }
+                50% { transform: translateX(0%); }
+                100% { transform: translateX(100%); }
             }
         }
 
@@ -989,6 +1136,14 @@
 </head>
 <body class="optimization-medium">
     <div id="app" x-data="app()">
+        <!-- Mobile Loading Bar -->
+        <div class="mobile-loading" x-show="isLoading"></div>
+        
+        <!-- Pull to Refresh Indicator -->
+        <div class="pull-to-refresh" x-show="showPullToRefresh" x-transition>
+            <span>🔄 Pull to refresh</span>
+        </div>
+        
         <!-- Skip Link for Accessibility -->
         <a href="#main-content" class="skip-link">Skip to main content</a>
         
@@ -2309,5 +2464,30 @@
     
     <!-- Comprehensive Test Runner -->
     <script type="module" src="run-comprehensive-test.js"></script>
+    
+    <!-- Mobile Floating Action Button -->
+    <button class="mobile-fab" @click="toggleMobileMenu()" x-show="isMobile">
+        <span x-text="mobileMenuOpen ? '✕' : '☰'"></span>
+    </button>
+    
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" x-show="isMobile">
+        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'home' }" @click="setCurrentSection('home')">
+            <div class="mobile-nav-icon">🏠</div>
+            <span>Home</span>
+        </a>
+        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'performance' }" @click="setCurrentSection('performance')">
+            <div class="mobile-nav-icon">⚡</div>
+            <span>Performance</span>
+        </a>
+        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'settings' }" @click="setCurrentSection('settings')">
+            <div class="mobile-nav-icon">⚙️</div>
+            <span>Settings</span>
+        </a>
+        <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'analytics' }" @click="setCurrentSection('analytics')">
+            <div class="mobile-nav-icon">📊</div>
+            <span>Analytics</span>
+        </a>
+    </nav>
 </body>
 </html>

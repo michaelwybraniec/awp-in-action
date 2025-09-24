@@ -223,6 +223,15 @@ function app() {
             dashboard: null
         },
         
+        // Mobile enhancements
+        isMobile: false,
+        mobileMenuOpen: false,
+        currentSection: 'home',
+        showPullToRefresh: false,
+        isLoading: false,
+        touchStartY: 0,
+        touchStartX: 0,
+        
         // Advanced caching system (AWP Next)
         advancedCaching: {
             enabled: false,
@@ -449,6 +458,9 @@ function app() {
 
         init() {
             console.log('Initializing self-optimizing frontend app...');
+            
+            // Initialize mobile features first
+            this.initMobileFeatures();
             
             // Start with 3G-optimized settings immediately (non-blocking)
             this.apply3GOptimizations();
@@ -4764,6 +4776,127 @@ function app() {
                 return results;
             }
             return null;
+        },
+        
+        // Mobile enhancement methods
+        initMobileFeatures() {
+            // Detect mobile device
+            this.isMobile = this.detectMobileDevice();
+            
+            // Setup touch events
+            this.setupTouchEvents();
+            
+            // Setup pull-to-refresh
+            this.setupPullToRefresh();
+            
+            // Setup mobile navigation
+            this.setupMobileNavigation();
+            
+            console.log('Mobile features initialized:', this.isMobile);
+        },
+        
+        detectMobileDevice() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+                   window.innerWidth <= 768;
+        },
+        
+        setupTouchEvents() {
+            if (!this.isMobile) return;
+            
+            // Add touch event listeners for better mobile interaction
+            document.addEventListener('touchstart', (e) => {
+                this.touchStartY = e.touches[0].clientY;
+                this.touchStartX = e.touches[0].clientX;
+            }, { passive: true });
+            
+            document.addEventListener('touchend', (e) => {
+                const touchEndY = e.changedTouches[0].clientY;
+                const touchEndX = e.changedTouches[0].clientX;
+                const deltaY = touchEndY - this.touchStartY;
+                const deltaX = touchEndX - this.touchStartX;
+                
+                // Handle swipe gestures
+                if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                    if (deltaX > 50) {
+                        this.handleSwipeRight();
+                    } else if (deltaX < -50) {
+                        this.handleSwipeLeft();
+                    }
+                }
+            }, { passive: true });
+        },
+        
+        setupPullToRefresh() {
+            if (!this.isMobile) return;
+            
+            let startY = 0;
+            let currentY = 0;
+            let isPulling = false;
+            
+            document.addEventListener('touchstart', (e) => {
+                if (window.scrollY === 0) {
+                    startY = e.touches[0].clientY;
+                    isPulling = true;
+                }
+            }, { passive: true });
+            
+            document.addEventListener('touchmove', (e) => {
+                if (!isPulling) return;
+                
+                currentY = e.touches[0].clientY;
+                const pullDistance = currentY - startY;
+                
+                if (pullDistance > 100) {
+                    this.showPullToRefresh = true;
+                }
+            }, { passive: true });
+            
+            document.addEventListener('touchend', () => {
+                if (isPulling && this.showPullToRefresh) {
+                    this.handlePullToRefresh();
+                }
+                isPulling = false;
+                this.showPullToRefresh = false;
+            }, { passive: true });
+        },
+        
+        setupMobileNavigation() {
+            // Mobile navigation is handled by Alpine.js in the HTML
+        },
+        
+        toggleMobileMenu() {
+            this.mobileMenuOpen = !this.mobileMenuOpen;
+            this.showFeedback(
+                this.mobileMenuOpen ? '📱 Mobile menu opened' : '📱 Mobile menu closed', 
+                'info', 
+                2000
+            );
+        },
+        
+        setCurrentSection(section) {
+            this.currentSection = section;
+            this.showFeedback(`📱 Switched to ${section} section`, 'info', 1500);
+        },
+        
+        handleSwipeLeft() {
+            this.showFeedback('👈 Swiped left', 'info', 1000);
+        },
+        
+        handleSwipeRight() {
+            this.showFeedback('👉 Swiped right', 'info', 1000);
+        },
+        
+        handlePullToRefresh() {
+            this.isLoading = true;
+            this.showFeedback('🔄 Refreshing...', 'info', 2000);
+            
+            // Simulate refresh
+            setTimeout(() => {
+                this.isLoading = false;
+                this.showFeedback('✅ Refreshed successfully!', 'success', 2000);
+                // Reload the page or refresh data
+                window.location.reload();
+            }, 1500);
         }
     }
 }
