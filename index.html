@@ -739,6 +739,7 @@
             /* Improve text readability on mobile */
             body {
                 -webkit-text-size-adjust: 100%;
+                -moz-text-size-adjust: 100%;
                 text-size-adjust: 100%;
             }
             
@@ -751,6 +752,7 @@
             /* Advanced Mobile Gestures */
             .grid-item {
                 touch-action: manipulation;
+                -moz-user-select: none;
                 user-select: none;
                 -webkit-user-select: none;
                 -webkit-touch-callout: none;
@@ -870,11 +872,7 @@
                 50% { opacity: 1; transform: translateY(-50%) translateX(-5px); }
             }
             
-            /* Mobile performance optimizations */
-            .grid-item img {
-                loading: lazy;
-                decoding: async;
-            }
+            /* Mobile performance optimizations - HTML attributes loading="lazy" and decoding="async" should be added to img tags */
             
             /* Mobile-specific loading states */
             .mobile-loading {
