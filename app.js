@@ -3032,6 +3032,31 @@ function app() {
                 return window.browserCompatibilityTester.browserInfo;
             }
             return { name: 'unknown', version: 'unknown' };
+        },
+
+        // Get mobile device results (Task 5.6)
+        getMobileDeviceResults() {
+            if (window.mobileDeviceTester) {
+                return window.mobileDeviceTester.getMobileResults();
+            }
+            return null;
+        },
+
+        // Get mobile device score (Task 5.6)
+        getMobileDeviceScore() {
+            const results = this.getMobileDeviceResults();
+            if (results && results.performance) {
+                return results.performance.mobileScore || 0;
+            }
+            return 0;
+        },
+
+        // Get device info (Task 5.6)
+        getDeviceInfo() {
+            if (window.mobileDeviceTester) {
+                return window.mobileDeviceTester.deviceInfo;
+            }
+            return { isMobile: false, isTablet: false, isPhone: false };
         }
     }
 }
