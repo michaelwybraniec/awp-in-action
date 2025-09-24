@@ -1188,15 +1188,15 @@
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Bundle Size:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="bundleSize + ' bytes'"></span>
-                                </div>
+                                            </div>
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Preloaded:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="preloadedResources.size + ' resources'"></span>
-                                </div>
+                                        </div>
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Service Worker:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="getServiceWorkerStatus()"></span>
-                                </div>
+                                    </div>
                                 <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
                                     <span class="text-sm text-amber-700 font-medium">Simulation:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="getSpeedSimulationStatus()"></span>
@@ -1205,9 +1205,13 @@
                                     <span class="text-sm text-amber-700 font-medium">Performance Score:</span>
                                     <span class="text-sm font-bold text-amber-900" x-text="getPerformanceScore() + '/100'"></span>
                                 </div>
-                                        </div>
-                                    </div>
+                                <div class="flex items-center justify-between p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm">
+                                    <span class="text-sm text-amber-700 font-medium">Network Tests:</span>
+                                    <span class="text-sm font-bold text-amber-900" x-text="getNetworkTestStatus()"></span>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
 
                             </div>
                         </div>
@@ -1277,6 +1281,7 @@
     <script src="app.js"></script>
     <script src="speed-simulator.js"></script>
     <script src="performance-monitor.js"></script>
+    <script src="network-tester.js"></script>
 </body>
 </html>
                                         </div>
@@ -1932,5 +1937,6 @@
     <script src="app.js"></script>
     <script src="speed-simulator.js"></script>
     <script src="performance-monitor.js"></script>
+    <script src="network-tester.js"></script>
 </body>
 </html>

@@ -2957,6 +2957,22 @@ function app() {
             }
             
             return Math.max(0, Math.min(100, score));
+        },
+
+        // Get network test results (Task 5.3)
+        getNetworkTestResults() {
+            if (window.networkTester) {
+                return window.networkTester.getTestResults();
+            }
+            return null;
+        },
+
+        // Get test status (Task 5.3)
+        getNetworkTestStatus() {
+            if (window.networkTester) {
+                return window.networkTester.isRunning ? 'Running Tests' : 'Ready';
+            }
+            return 'Not Available';
         }
     }
 }
