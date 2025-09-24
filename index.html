@@ -1122,17 +1122,18 @@
         }
     </style>
     
+    <!-- Load app.js first -->
+    <script type="module" src="app.js"></script>
+    
     <!-- Tailwind CSS will be loaded dynamically for fast connections -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         // Alpine.js configuration
         document.addEventListener('alpine:init', () => {
             console.log('Alpine.js initialized');
-            // Register the app function with Alpine.js
-            Alpine.data('app', app);
         });
     </script>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="src/input.css">
 </head>
 <body class="optimization-medium">
     <div id="app" x-data="app()" x-init="init()">
@@ -2425,7 +2426,6 @@
         </footer>
     </div>
 
-    <script type="module" src="app.js"></script>
     <script type="module" src="speed-simulator.js"></script>
     <script type="module" src="performance-monitor.js"></script>
     <script type="module" src="network-tester.js"></script>
