@@ -191,10 +191,14 @@
             transition: right 0.3s ease-in-out;
             z-index: 40;
             overflow-y: auto;
+            visibility: hidden;
+            opacity: 0;
         }
         
         .side-panel.open {
             right: 0;
+            visibility: visible;
+            opacity: 1;
         }
         
         /* Testing Tool Sections - Hidden by Default */
@@ -227,11 +231,13 @@
             opacity: 0;
             visibility: hidden;
             transition: all 0.3s ease-in-out;
+            pointer-events: none;
         }
         
         .side-panel-overlay.open {
             opacity: 1;
             visibility: visible;
+            pointer-events: auto;
         }
     </style>
 </head>
