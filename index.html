@@ -1028,6 +1028,18 @@
                             </button>
                         </div>
 
+                        <!-- Progressive Disclosure Panel Toggle -->
+                        <div class="flex items-center space-x-2">
+                            <button @click="toggleProgressiveDisclosurePanel()" 
+                                    class="text-xs px-2 py-1 rounded bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors duration-200"
+                                    :class="{ 'bg-orange-200': progressiveDisclosure.panelOpen }">
+                                <span class="flex items-center space-x-1">
+                                    <span>📊</span>
+                                    <span x-show="progressiveDisclosure.userOverride">M</span>
+                                </span>
+                            </button>
+                        </div>
+
                         <!-- Mobile Menu Button -->
                         <button class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200"
                                 @click="mobileMenuOpen = !mobileMenuOpen">
@@ -1759,13 +1771,149 @@
             </div>
         </div>
 
+        <!-- Progressive Disclosure Panel -->
+        <div x-show="progressiveDisclosure.panelOpen" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 transform -translate-y-2"
+             x-transition:enter-end="opacity-100 transform translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 transform translate-y-0"
+             x-transition:leave-end="opacity-0 transform -translate-y-2"
+             class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-lg shadow-lg p-6 z-40 max-w-md w-full mx-4 max-h-[80vh] overflow-y-auto"
+             @click.away="progressiveDisclosure.panelOpen = false">
+            <div class="space-y-6">
+                <!-- Header -->
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-800">📊 Progressive Disclosure</h3>
+                    <button @click="progressiveDisclosure.panelOpen = false" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Current Level Display -->
+                <div class="bg-blue-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-blue-600">Current Level</span>
+                        <span class="text-sm font-bold text-blue-900" x-text="getProgressiveDisclosureInfo().name"></span>
+                    </div>
+                    <p class="text-xs text-blue-700" x-text="getProgressiveDisclosureInfo().description"></p>
+                    <div class="mt-2 flex items-center space-x-2">
+                        <span class="text-xs text-blue-600">Auto-adjust:</span>
+                        <span class="text-xs font-medium" 
+                              :class="progressiveDisclosure.autoAdjust ? 'text-green-600' : 'text-red-600'"
+                              x-text="progressiveDisclosure.autoAdjust ? 'ON' : 'OFF'"></span>
+                    </div>
+                </div>
+
+                <!-- Level Selection -->
+                <div class="space-y-4">
+                    <h4 class="text-sm font-medium text-gray-900">Disclosure Levels</h4>
+                    
+                    <div class="space-y-3">
+                        <!-- Essential Level -->
+                        <div class="flex items-center justify-between p-3 border rounded-lg"
+                             :class="progressiveDisclosure.currentLevel === 'essential' ? 'border-blue-500 bg-blue-50' : 'border-gray-200'">
+                            <div>
+                                <span class="text-sm font-medium text-gray-700">Essential</span>
+                                <p class="text-xs text-gray-500">Core functionality only</p>
+                                <p class="text-xs text-gray-400">3 items • No details • No images</p>
+                            </div>
+                            <button @click="setProgressiveDisclosureLevel('essential')" 
+                                    class="px-3 py-1 text-xs rounded border transition-colors"
+                                    :class="progressiveDisclosure.currentLevel === 'essential' ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'">
+                                Select
+                            </button>
+                        </div>
+
+                        <!-- Basic Level -->
+                        <div class="flex items-center justify-between p-3 border rounded-lg"
+                             :class="progressiveDisclosure.currentLevel === 'basic' ? 'border-blue-500 bg-blue-50' : 'border-gray-200'">
+                            <div>
+                                <span class="text-sm font-medium text-gray-700">Basic</span>
+                                <p class="text-xs text-gray-500">Essential + basic features</p>
+                                <p class="text-xs text-gray-400">5 items • Details • Images</p>
+                            </div>
+                            <button @click="setProgressiveDisclosureLevel('basic')" 
+                                    class="px-3 py-1 text-xs rounded border transition-colors"
+                                    :class="progressiveDisclosure.currentLevel === 'basic' ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'">
+                                Select
+                            </button>
+                        </div>
+
+                        <!-- Enhanced Level -->
+                        <div class="flex items-center justify-between p-3 border rounded-lg"
+                             :class="progressiveDisclosure.currentLevel === 'enhanced' ? 'border-blue-500 bg-blue-50' : 'border-gray-200'">
+                            <div>
+                                <span class="text-sm font-medium text-gray-700">Enhanced</span>
+                                <p class="text-xs text-gray-500">All features with optimizations</p>
+                                <p class="text-xs text-gray-400">7 items • Details • Images • Animations</p>
+                            </div>
+                            <button @click="setProgressiveDisclosureLevel('enhanced')" 
+                                    class="px-3 py-1 text-xs rounded border transition-colors"
+                                    :class="progressiveDisclosure.currentLevel === 'enhanced' ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'">
+                                Select
+                            </button>
+                        </div>
+
+                        <!-- Full Level -->
+                        <div class="flex items-center justify-between p-3 border rounded-lg"
+                             :class="progressiveDisclosure.currentLevel === 'full' ? 'border-blue-500 bg-blue-50' : 'border-gray-200'">
+                            <div>
+                                <span class="text-sm font-medium text-gray-700">Full</span>
+                                <p class="text-xs text-gray-500">Complete experience</p>
+                                <p class="text-xs text-gray-400">9 items • All features enabled</p>
+                            </div>
+                            <button @click="setProgressiveDisclosureLevel('full')" 
+                                    class="px-3 py-1 text-xs rounded border transition-colors"
+                                    :class="progressiveDisclosure.currentLevel === 'full' ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'">
+                                Select
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto-adjustment Toggle -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-medium text-gray-900">Auto-adjustment</h4>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-sm text-gray-700">Automatic Level Adjustment</span>
+                            <p class="text-xs text-gray-500">Adjust based on connection speed</p>
+                        </div>
+                        <button @click="toggleProgressiveDisclosureAutoAdjust()" 
+                                class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                                :class="progressiveDisclosure.autoAdjust ? 'bg-blue-600' : 'bg-gray-200'">
+                            <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                  :class="progressiveDisclosure.autoAdjust ? 'translate-x-5' : 'translate-x-1'"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="border-t pt-4 space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button @click="saveProgressiveDisclosureSettings()" 
+                                class="px-3 py-2 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                            Save Settings
+                        </button>
+                        <button @click="resetProgressiveDisclosureOverride()" 
+                                class="px-3 py-2 text-xs bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+                            Reset to Auto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Main Content -->
         <main id="main-content" class="main flex-1" tabindex="-1">
             <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <!-- Dynamic 4x Flexible Grid Layout -->
                 <div class="dynamic-grid-4x">
                     <!-- Grid Item 1: Connection Information -->
-                    <div class="grid-item">
+                    <div class="grid-item" data-progressive-level="connection-info">
                         <div class="flex items-center mb-4">
                             <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
                                 <span class="text-white text-sm">📡</span>
@@ -1816,7 +1964,7 @@
                         </div>
 
                     <!-- Grid Item 2: Speed Controls -->
-                    <div class="grid-item bg-gradient-to-br from-cyan-50 to-blue-100 border border-cyan-200">
+                    <div class="grid-item bg-gradient-to-br from-cyan-50 to-blue-100 border border-cyan-200" data-progressive-level="speed-controls">
                             <div class="flex items-center mb-4">
                                 <div class="w-8 h-8 bg-cyan-500 rounded-lg flex items-center justify-center mr-3">
                                     <span class="text-white text-sm">⚡</span>
@@ -1856,7 +2004,7 @@
                     </div>
 
                     <!-- Grid Item 3: Image Gallery -->
-                    <div class="grid-item bg-gradient-to-br from-blue-50 to-purple-100 border border-blue-200">
+                    <div class="grid-item bg-gradient-to-br from-blue-50 to-purple-100 border border-blue-200" data-progressive-level="image-gallery" data-progressive-image="true">
                         <div class="flex items-center mb-4">
                             <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
                                 <span class="text-white text-sm">🖼️</span>

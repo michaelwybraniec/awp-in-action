@@ -106,6 +106,62 @@ function app() {
                 openSettings: 'Alt+O'
             }
         },
+        
+        // Progressive disclosure (Task 6.6)
+        progressiveDisclosure: {
+            panelOpen: false,
+            levels: {
+                essential: {
+                    name: 'Essential',
+                    description: 'Core functionality only',
+                    features: ['connection-info', 'speed-controls', 'basic-status'],
+                    maxItems: 3,
+                    showDetails: false,
+                    showImages: false,
+                    showAnimations: false,
+                    showCharts: false
+                },
+                basic: {
+                    name: 'Basic',
+                    description: 'Essential + basic features',
+                    features: ['connection-info', 'speed-controls', 'basic-status', 'image-gallery', 'content-loading'],
+                    maxItems: 5,
+                    showDetails: true,
+                    showImages: true,
+                    showAnimations: false,
+                    showCharts: false
+                },
+                enhanced: {
+                    name: 'Enhanced',
+                    description: 'All features with optimizations',
+                    features: ['connection-info', 'speed-controls', 'basic-status', 'image-gallery', 'content-loading', 'animations', '3g-features'],
+                    maxItems: 7,
+                    showDetails: true,
+                    showImages: true,
+                    showAnimations: true,
+                    showCharts: true
+                },
+                full: {
+                    name: 'Full',
+                    description: 'Complete experience',
+                    features: ['connection-info', 'speed-controls', 'basic-status', 'image-gallery', 'content-loading', 'animations', '3g-features', 'app-info', 'quick-links'],
+                    maxItems: 9,
+                    showDetails: true,
+                    showImages: true,
+                    showAnimations: true,
+                    showCharts: true
+                }
+            },
+            currentLevel: 'enhanced',
+            autoAdjust: true,
+            userOverride: false,
+            preferences: {
+                showProgressiveIndicator: true,
+                showLevelDescription: true,
+                allowManualOverride: true,
+                rememberUserChoice: true
+            }
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -357,6 +413,11 @@ function app() {
                 this.setupKeyboardShortcuts();
                 this.setupAutoFocus();
                 this.setupTabOrder();
+                
+                // Initialize progressive disclosure (Task 6.6)
+                this.loadProgressiveDisclosureSettings();
+                this.autoAdjustProgressiveDisclosure();
+                this.applyProgressiveDisclosure();
                 
                 // Show initial feedback (Task 6.3)
                 setTimeout(() => {
@@ -1882,6 +1943,9 @@ function app() {
             // Reset and restart loading sequence for new connection speed (Task 6.2)
             this.resetLoadingStates();
             this.startLoadingSequence();
+            
+            // Auto-adjust progressive disclosure for new connection speed (Task 6.6)
+            this.autoAdjustProgressiveDisclosure();
             
             console.log(`Connection simulated as ${speed}`);
         },
@@ -3852,6 +3916,191 @@ function app() {
                     console.error('Failed to load accessibility settings:', error);
                 }
             }
+        },
+
+        // Progressive disclosure management (Task 6.6)
+        toggleProgressiveDisclosurePanel() {
+            this.progressiveDisclosure.panelOpen = !this.progressiveDisclosure.panelOpen;
+        },
+
+        setProgressiveDisclosureLevel(level) {
+            if (this.progressiveDisclosure.levels[level]) {
+                this.progressiveDisclosure.currentLevel = level;
+                this.progressiveDisclosure.userOverride = true;
+                this.applyProgressiveDisclosure();
+                this.showFeedback(`📊 Progressive disclosure set to ${this.progressiveDisclosure.levels[level].name}`, 'info', 3000);
+            }
+        },
+
+        autoAdjustProgressiveDisclosure() {
+            if (this.progressiveDisclosure.autoAdjust && !this.progressiveDisclosure.userOverride) {
+                let targetLevel = 'enhanced';
+                
+                if (this.isSlowConnection) {
+                    targetLevel = 'essential';
+                } else if (this.isMediumConnection) {
+                    targetLevel = 'basic';
+                } else if (this.isFastConnection) {
+                    targetLevel = 'full';
+                }
+                
+                if (this.progressiveDisclosure.currentLevel !== targetLevel) {
+                    this.progressiveDisclosure.currentLevel = targetLevel;
+                    this.applyProgressiveDisclosure();
+                    this.showFeedback(`📊 Auto-adjusted to ${this.progressiveDisclosure.levels[targetLevel].name} mode`, 'info', 3000);
+                }
+            }
+        },
+
+        applyProgressiveDisclosure() {
+            const currentLevel = this.progressiveDisclosure.levels[this.progressiveDisclosure.currentLevel];
+            
+            // Apply level-specific settings
+            this.updateUIForProgressiveLevel(currentLevel);
+            
+            // Update connection status display
+            this.updateConnectionStatus(this.currentLevel);
+        },
+
+        updateUIForProgressiveLevel(level) {
+            // Hide/show elements based on progressive disclosure level
+            const elements = document.querySelectorAll('[data-progressive-level]');
+            elements.forEach(element => {
+                const elementLevel = element.getAttribute('data-progressive-level');
+                const isVisible = level.features.includes(elementLevel);
+                
+                if (isVisible) {
+                    element.style.display = '';
+                    element.classList.remove('progressive-hidden');
+                } else {
+                    element.style.display = 'none';
+                    element.classList.add('progressive-hidden');
+                }
+            });
+            
+            // Update detail visibility
+            const detailElements = document.querySelectorAll('[data-progressive-detail]');
+            detailElements.forEach(element => {
+                if (level.showDetails) {
+                    element.style.display = '';
+                    element.classList.remove('detail-hidden');
+                } else {
+                    element.style.display = 'none';
+                    element.classList.add('detail-hidden');
+                }
+            });
+            
+            // Update image visibility
+            const imageElements = document.querySelectorAll('[data-progressive-image]');
+            imageElements.forEach(element => {
+                if (level.showImages) {
+                    element.style.display = '';
+                    element.classList.remove('image-hidden');
+                } else {
+                    element.style.display = 'none';
+                    element.classList.add('image-hidden');
+                }
+            });
+            
+            // Update animation visibility
+            const animationElements = document.querySelectorAll('[data-progressive-animation]');
+            animationElements.forEach(element => {
+                if (level.showAnimations) {
+                    element.style.display = '';
+                    element.classList.remove('animation-hidden');
+                } else {
+                    element.style.display = 'none';
+                    element.classList.add('animation-hidden');
+                }
+            });
+            
+            // Update chart visibility
+            const chartElements = document.querySelectorAll('[data-progressive-chart]');
+            chartElements.forEach(element => {
+                if (level.showCharts) {
+                    element.style.display = '';
+                    element.classList.remove('chart-hidden');
+                } else {
+                    element.style.display = 'none';
+                    element.classList.add('chart-hidden');
+                }
+            });
+        },
+
+        toggleProgressiveDisclosureAutoAdjust() {
+            this.progressiveDisclosure.autoAdjust = !this.progressiveDisclosure.autoAdjust;
+            if (this.progressiveDisclosure.autoAdjust) {
+                this.progressiveDisclosure.userOverride = false;
+                this.autoAdjustProgressiveDisclosure();
+                this.showFeedback('📊 Auto-adjustment enabled', 'info', 3000);
+            } else {
+                this.showFeedback('📊 Auto-adjustment disabled', 'info', 3000);
+            }
+        },
+
+        resetProgressiveDisclosureOverride() {
+            this.progressiveDisclosure.userOverride = false;
+            this.autoAdjustProgressiveDisclosure();
+            this.showFeedback('📊 Reset to automatic adjustment', 'info', 3000);
+        },
+
+        setProgressiveDisclosurePreference(preference, value) {
+            this.progressiveDisclosure.preferences[preference] = value;
+            this.applyProgressiveDisclosurePreferences();
+            this.showFeedback(`📊 ${preference} preference updated`, 'info', 3000);
+        },
+
+        applyProgressiveDisclosurePreferences() {
+            // Apply progressive disclosure preferences
+            if (!this.progressiveDisclosure.preferences.showProgressiveIndicator) {
+                // Hide progressive disclosure indicator
+                const indicator = document.querySelector('.progressive-indicator');
+                if (indicator) {
+                    indicator.style.display = 'none';
+                }
+            }
+        },
+
+        saveProgressiveDisclosureSettings() {
+            const progressiveData = {
+                currentLevel: this.progressiveDisclosure.currentLevel,
+                autoAdjust: this.progressiveDisclosure.autoAdjust,
+                userOverride: this.progressiveDisclosure.userOverride,
+                preferences: this.progressiveDisclosure.preferences,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('progressive-disclosure-settings', JSON.stringify(progressiveData));
+            this.showFeedback('📊 Progressive disclosure settings saved', 'success', 3000);
+        },
+
+        loadProgressiveDisclosureSettings() {
+            const savedSettings = localStorage.getItem('progressive-disclosure-settings');
+            if (savedSettings) {
+                try {
+                    const progressiveData = JSON.parse(savedSettings);
+                    this.progressiveDisclosure.currentLevel = progressiveData.currentLevel || 'enhanced';
+                    this.progressiveDisclosure.autoAdjust = progressiveData.autoAdjust !== false;
+                    this.progressiveDisclosure.userOverride = progressiveData.userOverride || false;
+                    this.progressiveDisclosure.preferences = { ...this.progressiveDisclosure.preferences, ...progressiveData.preferences };
+                    this.applyProgressiveDisclosure();
+                    this.applyProgressiveDisclosurePreferences();
+                } catch (error) {
+                    console.error('Failed to load progressive disclosure settings:', error);
+                }
+            }
+        },
+
+        getProgressiveDisclosureInfo() {
+            const currentLevel = this.progressiveDisclosure.levels[this.progressiveDisclosure.currentLevel];
+            return {
+                level: this.progressiveDisclosure.currentLevel,
+                name: currentLevel.name,
+                description: currentLevel.description,
+                maxItems: currentLevel.maxItems,
+                autoAdjust: this.progressiveDisclosure.autoAdjust,
+                userOverride: this.progressiveDisclosure.userOverride
+            };
         }
     }
 }
