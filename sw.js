@@ -39,51 +39,44 @@ const CACHE_STRATEGIES = {
 
 let currentStrategy = 'medium'; // Default strategy
 
-// Install event - cache essential resources
+// In development (localhost), do not cache; just become active and bypass
+const IS_LOCALHOST = self.location.hostname === 'localhost' || self.location.hostname.includes('127.0.0.1');
+
+// Install event - cache essential resources (production only)
 self.addEventListener('install', event => {
     console.log('Service Worker installing...');
-    
-    event.waitUntil(
-        caches.open(STATIC_CACHE)
-            .then(cache => {
-                // Cache essential resources
-                return cache.addAll([
-                    '/',
-                    '/index.html',
-                    '/styles.css',
-                    '/app.js'
-                ]);
-            })
-            .then(() => {
-                console.log('Essential resources cached');
-                return self.skipWaiting();
-            })
-    );
+    if (IS_LOCALHOST) {
+        event.waitUntil(self.skipWaiting());
+        return;
+    }
+    event.waitUntil((async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        await cache.addAll(['/', '/index.html', '/styles.css', '/app.js']);
+        console.log('Essential resources cached');
+        await self.skipWaiting();
+    })());
 });
 
-// Activate event - clean up old caches
+// Activate event - clean up old caches; also take control immediately
 self.addEventListener('activate', event => {
     console.log('Service Worker activating...');
-    
-    event.waitUntil(
-        caches.keys()
-            .then(cacheNames => {
-                return Promise.all(
-                    cacheNames.map(cacheName => {
-                        if (cacheName !== STATIC_CACHE && 
-                            cacheName !== DYNAMIC_CACHE && 
-                            cacheName !== IMAGE_CACHE) {
-                            console.log('Deleting old cache:', cacheName);
-                            return caches.delete(cacheName);
-                        }
-                    })
-                );
-            })
-            .then(() => {
-                console.log('Service Worker activated');
-                return self.clients.claim();
-            })
-    );
+    event.waitUntil((async () => {
+        if (IS_LOCALHOST) {
+            // In dev: clear all caches to avoid stale resources
+            const names = await caches.keys();
+            await Promise.all(names.map(n => caches.delete(n)));
+        } else {
+            const cacheNames = await caches.keys();
+            await Promise.all(cacheNames.map(cacheName => {
+                if (cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE && cacheName !== IMAGE_CACHE) {
+                    console.log('Deleting old cache:', cacheName);
+                    return caches.delete(cacheName);
+                }
+            }));
+        }
+        console.log('Service Worker activated');
+        await self.clients.claim();
+    })());
 });
 
 // Fetch event - implement caching strategies
@@ -100,7 +93,10 @@ self.addEventListener('fetch', event => {
     if (!url.protocol.startsWith('http')) {
         return;
     }
-    
+    // In dev, bypass SW for all requests; let network/Vite handle it
+    if (IS_LOCALHOST) {
+        return;
+    }
     event.respondWith(handleRequest(request));
 });
 

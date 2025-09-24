@@ -4732,7 +4732,6 @@ function app() {
             const total = Object.keys(features).length;
             
             return Math.round((supported / total) * 100);
-        }
         },
 
         // Detect mobile device
