@@ -241,6 +241,7 @@ function app() {
         productionDashboardOpen: false,
         optimizationAnalyticsDashboardOpen: false,
         helpSystemOpen: false,
+        headerMenuOpen: false,
         
         // Advanced caching system (AWP Next)
         advancedCaching: {
