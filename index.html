@@ -2453,10 +2453,215 @@
                                 </button>
                             </div>
                             </div>
-                            </div>
+                    </div>
 
+                    <!-- Grid Item 8: Speed Simulator -->
+                    <div class="grid-item bg-gradient-to-br from-indigo-50 to-blue-100 border border-indigo-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white text-sm">🚀</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-indigo-900">Speed Simulator</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-sm text-indigo-700/80 font-medium">
+                                Advanced network speed simulation and testing
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button @click="simulateConnection('slow')" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-indigo-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🐌</div>
+                                        <div class="text-xs font-medium text-indigo-800">2G Sim</div>
+                                    </div>
+                                </button>
+                                <button @click="simulateConnection('medium')" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-indigo-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🚗</div>
+                                        <div class="text-xs font-medium text-indigo-800">3G Sim</div>
+                                    </div>
+                                </button>
+                                <button @click="simulateConnection('fast')" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-indigo-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">✈️</div>
+                                        <div class="text-xs font-medium text-indigo-800">4G Sim</div>
+                            </div>
+                                </button>
+                                <button @click="runSpeedTest()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-indigo-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">📊</div>
+                                        <div class="text-xs font-medium text-indigo-800">Test</div>
+                            </div>
+                                </button>
                         </div>
                     </div>
+                </div>
+
+                    <!-- Grid Item 9: Optimization Validator -->
+                    <div class="grid-item bg-gradient-to-br from-emerald-50 to-green-100 border border-emerald-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white text-sm">✅</span>
+            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-emerald-900">Optimization Validator</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-sm text-emerald-700/80 font-medium">
+                                Validate and measure optimization effectiveness
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button @click="validateOptimizations()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-emerald-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🔍</div>
+                                        <div class="text-xs font-medium text-emerald-800">Validate</div>
+                                    </div>
+                                </button>
+                                <button @click="measurePerformance()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-emerald-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">📈</div>
+                                        <div class="text-xs font-medium text-emerald-800">Measure</div>
+                                    </div>
+                                </button>
+                                <button @click="checkOptimizationScore()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-emerald-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🎯</div>
+                                        <div class="text-xs font-medium text-emerald-800">Score</div>
+                                    </div>
+                                </button>
+                                <button @click="generateReport()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-emerald-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">📋</div>
+                                        <div class="text-xs font-medium text-emerald-800">Report</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 10: Network Tester -->
+                    <div class="grid-item bg-gradient-to-br from-amber-50 to-orange-100 border border-amber-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white text-sm">🌐</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-amber-900">Network Tester</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-sm text-amber-700/80 font-medium">
+                                Comprehensive network diagnostics and testing
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button @click="testLatency()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">⏱️</div>
+                                        <div class="text-xs font-medium text-amber-800">Latency</div>
+                                    </div>
+                                </button>
+                                <button @click="testBandwidth()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">📡</div>
+                                        <div class="text-xs font-medium text-amber-800">Bandwidth</div>
+                                    </div>
+                                </button>
+                                <button @click="testStability()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🔗</div>
+                                        <div class="text-xs font-medium text-amber-800">Stability</div>
+                                    </div>
+                                </button>
+                                <button @click="runFullNetworkTest()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-amber-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🔬</div>
+                                        <div class="text-xs font-medium text-amber-800">Full Test</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 11: Mobile Device Tester -->
+                    <div class="grid-item bg-gradient-to-br from-rose-50 to-pink-100 border border-rose-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-rose-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white text-sm">📱</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-rose-900">Mobile Device Tester</h2>
+                            </div>
+                        <div class="space-y-4">
+                            <p class="text-sm text-rose-700/80 font-medium">
+                                Mobile device detection and optimization testing
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button @click="detectMobileDeviceInfo()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-rose-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🔍</div>
+                                        <div class="text-xs font-medium text-rose-800">Detect</div>
+                            </div>
+                                </button>
+                                <button @click="testTouchInterface()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-rose-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">👆</div>
+                                        <div class="text-xs font-medium text-rose-800">Touch</div>
+                        </div>
+                                </button>
+                                <button @click="testMobilePerformance()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-rose-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">⚡</div>
+                                        <div class="text-xs font-medium text-rose-800">Performance</div>
+                    </div>
+                                </button>
+                                <button @click="validateResponsiveDesign()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-rose-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">📐</div>
+                                        <div class="text-xs font-medium text-rose-800">Responsive</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Item 12: Browser Compatibility -->
+                    <div class="grid-item bg-gradient-to-br from-violet-50 to-purple-100 border border-violet-200">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-violet-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white text-sm">🌐</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-violet-900">Browser Compatibility</h2>
+                            </div>
+                        <div class="space-y-4">
+                            <p class="text-sm text-violet-700/80 font-medium">
+                                Cross-browser compatibility testing and validation
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button @click="testBrowserCompatibility()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-violet-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🔍</div>
+                                        <div class="text-xs font-medium text-violet-800">Test</div>
+                            </div>
+                                </button>
+                                <button @click="checkWebAPIs()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-violet-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">⚙️</div>
+                                        <div class="text-xs font-medium text-violet-800">Web APIs</div>
+                        </div>
+                                </button>
+                                <button @click="checkCSSFeatures()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-violet-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🎨</div>
+                                        <div class="text-xs font-medium text-violet-800">CSS</div>
+                    </div>
+                                </button>
+                                <button @click="exportCompatibilityResults()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-violet-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">📊</div>
+                                        <div class="text-xs font-medium text-violet-800">Export</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
         </main>
 
         <!-- Footer -->
