@@ -236,6 +236,13 @@ function app() {
             framework: null,
             results: null
         },
+        
+        // Enhanced deployment pipeline (AWP Next)
+        enhancedDeployment: {
+            enabled: false,
+            pipeline: null,
+            status: null
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -513,6 +520,9 @@ function app() {
                 
                 // Initialize automated testing framework (AWP Next)
                 this.initAutomatedTesting();
+                
+                // Initialize enhanced deployment pipeline (AWP Next)
+                this.initEnhancedDeployment();
                 
                 // Start metrics updates
                 setInterval(() => {
@@ -4692,6 +4702,66 @@ function app() {
         getTestReport() {
             if (this.automatedTesting.framework) {
                 return this.automatedTesting.framework.getTestReport();
+            }
+            return null;
+        },
+        
+        // Enhanced deployment management (AWP Next)
+        initEnhancedDeployment() {
+            if (window.EnhancedDeploymentPipeline) {
+                this.enhancedDeployment.pipeline = new window.EnhancedDeploymentPipeline({
+                    enableAutomatedDeployment: true,
+                    enableRollback: true,
+                    enableHealthChecks: true,
+                    enablePerformanceMonitoring: true,
+                    enableErrorTracking: true
+                });
+                
+                this.enhancedDeployment.enabled = true;
+                this.showFeedback('🚀 Enhanced deployment pipeline initialized', 'success', 3000);
+            } else {
+                console.log('Enhanced deployment pipeline not available');
+            }
+        },
+        
+        async deployToEnvironment(environment, strategy = 'rolling') {
+            if (this.enhancedDeployment.pipeline) {
+                const deployment = await this.enhancedDeployment.pipeline.deploy(environment, strategy);
+                this.enhancedDeployment.status = deployment;
+                this.showFeedback(`🚀 Deployment to ${environment} ${deployment.status}`, deployment.status === 'completed' ? 'success' : 'error', 5000);
+                return deployment;
+            }
+            return null;
+        },
+        
+        getDeploymentStatus() {
+            if (this.enhancedDeployment.pipeline) {
+                return this.enhancedDeployment.pipeline.getDeploymentStatus();
+            }
+            return null;
+        },
+        
+        getDeploymentHistory() {
+            if (this.enhancedDeployment.pipeline) {
+                return this.enhancedDeployment.pipeline.getDeploymentHistory();
+            }
+            return null;
+        },
+        
+        async runHealthCheck(environment) {
+            if (this.enhancedDeployment.pipeline) {
+                const health = await this.enhancedDeployment.pipeline.runHealthCheck(environment);
+                this.showFeedback(`🏥 Health check for ${environment}: ${health.status}`, health.status === 'healthy' ? 'success' : 'error', 3000);
+                return health;
+            }
+            return null;
+        },
+        
+        async runPerformanceTest() {
+            if (this.enhancedDeployment.pipeline) {
+                const results = await this.enhancedDeployment.pipeline.runPerformanceTest();
+                this.showFeedback('📊 Performance test completed', 'success', 3000);
+                return results;
             }
             return null;
         }

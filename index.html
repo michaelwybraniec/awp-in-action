@@ -1040,6 +1040,17 @@
                                     <span x-show="automatedTesting.enabled">T</span>
                                 </span>
                             </button>
+                            
+                            <!-- Enhanced Deployment Toggle -->
+                            <button @click="deployToEnvironment('staging', 'rolling')" 
+                                    class="text-xs px-2 py-1 rounded bg-cyan-100 text-cyan-700 hover:bg-cyan-200 transition-colors duration-200"
+                                    :class="{ 'bg-cyan-200': enhancedDeployment.enabled }"
+                                    data-help="enhanced-deployment">
+                                <span class="flex items-center space-x-1">
+                                    <span>🚀</span>
+                                    <span x-show="enhancedDeployment.enabled">D</span>
+                                </span>
+                            </button>
                         </div>
 
                     </div>
@@ -2134,5 +2145,14 @@
     
     <!-- Automated Testing Framework -->
     <script type="module" src="automated-testing-framework.js"></script>
+    
+    <!-- Enhanced Deployment Pipeline -->
+    <script type="module" src="enhanced-deployment-pipeline.js"></script>
+    
+    <!-- Advanced Systems Test Suite -->
+    <script type="module" src="test-advanced-systems.js"></script>
+    
+    <!-- Comprehensive Test Runner -->
+    <script type="module" src="run-comprehensive-test.js"></script>
 </body>
 </html>
