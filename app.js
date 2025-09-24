@@ -17,6 +17,7 @@ function app() {
         mobileMenuOpen: false,
         lightweightMode: false,
         statusPanelOpen: false,
+        feedbackPanelOpen: false,
         
         // Loading states (Task 6.2)
         loadingStates: {
@@ -34,6 +35,15 @@ function app() {
             total: 0,
             percentage: 0,
             stage: 'initializing'
+        },
+        
+        // User feedback system (Task 6.3)
+        feedback: {
+            notifications: [],
+            currentFeedback: null,
+            feedbackHistory: [],
+            showFeedback: false,
+            feedbackType: 'info' // info, success, warning, error
         },
 
         // Code splitting state (Task 4.1)
@@ -276,6 +286,11 @@ function app() {
                 
                 // Start loading sequence (Task 6.2)
                 this.startLoadingSequence();
+                
+                // Show initial feedback (Task 6.3)
+                setTimeout(() => {
+                    this.showFeedback('🎉 App loaded successfully! Adaptive optimization is active.', 'success', 3000);
+                }, 1000);
             }, 0);
         },
 
@@ -1753,6 +1768,9 @@ function app() {
         simulateConnection(speed) {
             console.log(`Simulating ${speed} connection...`);
             
+            // Store old speed for feedback
+            const oldSpeed = this.currentLevel;
+            
             // Update connection info based on simulation
             this.currentLevel = speed;
             this.connectionSpeed = speed === 'slow' ? '2G (Simulated)' : 
@@ -1760,6 +1778,11 @@ function app() {
             this.optimizationLevel = speed === 'slow' ? 'Slow' : 
                                    speed === 'medium' ? 'Medium' : 'Fast';
             this.lastUpdated = new Date().toLocaleTimeString();
+            
+            // Show connection change feedback (Task 6.3)
+            if (oldSpeed && oldSpeed !== speed) {
+                this.showConnectionChangeFeedback(oldSpeed, speed);
+            }
             
             // Update connection status
             this.updateConnectionStatus(speed);
@@ -3198,6 +3221,123 @@ function app() {
                 percentage: 0,
                 stage: 'initializing'
             };
+        },
+
+        // User feedback system (Task 6.3)
+        showFeedback(message, type = 'info', duration = 4000) {
+            const feedback = {
+                id: Date.now(),
+                message: message,
+                type: type,
+                timestamp: new Date(),
+                duration: duration
+            };
+            
+            this.feedback.currentFeedback = feedback;
+            this.feedback.feedbackType = type;
+            this.feedback.showFeedback = true;
+            this.feedback.feedbackHistory.unshift(feedback);
+            
+            // Keep only last 10 feedback items
+            if (this.feedback.feedbackHistory.length > 10) {
+                this.feedback.feedbackHistory = this.feedback.feedbackHistory.slice(0, 10);
+            }
+            
+            // Auto-hide feedback after duration
+            setTimeout(() => {
+                this.hideFeedback();
+            }, duration);
+            
+            console.log(`Feedback: ${type.toUpperCase()} - ${message}`);
+        },
+
+        hideFeedback() {
+            this.feedback.showFeedback = false;
+            setTimeout(() => {
+                this.feedback.currentFeedback = null;
+            }, 300); // Wait for animation to complete
+        },
+
+        // Connection speed change feedback
+        showConnectionChangeFeedback(oldSpeed, newSpeed) {
+            const speedNames = {
+                'slow': '2G',
+                'medium': '3G', 
+                'fast': '4G'
+            };
+            
+            const oldName = speedNames[oldSpeed] || oldSpeed;
+            const newName = speedNames[newSpeed] || newSpeed;
+            
+            let message = '';
+            let type = 'info';
+            
+            if (newSpeed === 'fast') {
+                message = `🚀 Connection upgraded to ${newName}! Enhanced features are now available.`;
+                type = 'success';
+            } else if (newSpeed === 'medium') {
+                message = `📶 Connection changed to ${newName}. Balanced performance mode activated.`;
+                type = 'info';
+            } else if (newSpeed === 'slow') {
+                message = `🐌 Connection limited to ${newName}. Lightweight mode enabled for better performance.`;
+                type = 'warning';
+            }
+            
+            this.showFeedback(message, type, 5000);
+        },
+
+        // Optimization feedback
+        showOptimizationFeedback(optimizationType, improvement) {
+            const messages = {
+                'code-splitting': `⚡ Code splitting applied! ${improvement}% faster loading.`,
+                'lazy-loading': `🎯 Lazy loading enabled! ${improvement}% less initial load.`,
+                'caching': `💾 Smart caching activated! ${improvement}% faster repeat visits.`,
+                'bundle-optimization': `📦 Bundle optimized! ${improvement}% smaller download.`,
+                'resource-hints': `🔗 Resource hints applied! ${improvement}% faster resource loading.`,
+                'service-worker': `🔄 Service worker active! Offline support enabled.`
+            };
+            
+            const message = messages[optimizationType] || `✅ ${optimizationType} optimization applied!`;
+            this.showFeedback(message, 'success', 4000);
+        },
+
+        // Performance feedback
+        showPerformanceFeedback(metric, value, improvement) {
+            const messages = {
+                'lcp': `⚡ Page loads ${improvement}% faster! (${value}ms)`,
+                'fid': `🎯 Interactions are ${improvement}% more responsive! (${value}ms)`,
+                'cls': `📐 Layout stability improved by ${improvement}%!`,
+                'fcp': `🚀 First content appears ${improvement}% faster! (${value}ms)`,
+                'ttfb': `🌐 Server response ${improvement}% faster! (${value}ms)`
+            };
+            
+            const message = messages[metric] || `📊 ${metric} improved by ${improvement}%!`;
+            this.showFeedback(message, 'success', 4000);
+        },
+
+        // Feature availability feedback
+        showFeatureFeedback(feature, available) {
+            if (available) {
+                this.showFeedback(`✨ ${feature} feature is now available!`, 'success', 3000);
+            } else {
+                this.showFeedback(`⚠️ ${feature} feature disabled for better performance.`, 'warning', 3000);
+            }
+        },
+
+        // Error feedback
+        showErrorFeedback(error, context) {
+            const message = `❌ ${context}: ${error}`;
+            this.showFeedback(message, 'error', 6000);
+        },
+
+        // Get feedback history
+        getFeedbackHistory() {
+            return this.feedback.feedbackHistory;
+        },
+
+        // Clear feedback history
+        clearFeedbackHistory() {
+            this.feedback.feedbackHistory = [];
         }
     }
 }

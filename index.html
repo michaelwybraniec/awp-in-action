@@ -872,6 +872,18 @@
                             </button>
                         </div>
 
+                        <!-- Feedback Panel Toggle -->
+                        <div class="flex items-center space-x-2">
+                            <button @click="feedbackPanelOpen = !feedbackPanelOpen" 
+                                    class="text-xs px-2 py-1 rounded bg-purple-100 text-purple-700 hover:bg-purple-200 transition-colors duration-200"
+                                    :class="{ 'bg-purple-200': feedbackPanelOpen }">
+                                <span class="flex items-center space-x-1">
+                                    <span>💬</span>
+                                    <span x-text="getFeedbackHistory().length"></span>
+                                </span>
+                            </button>
+                        </div>
+
                         <!-- Mobile Menu Button -->
                         <button class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200"
                                 @click="mobileMenuOpen = !mobileMenuOpen">
@@ -1099,6 +1111,128 @@
                     <div class="flex items-center justify-between text-sm mt-1">
                         <span class="text-gray-600">Optimization:</span>
                         <span class="font-medium" x-text="optimizationLevel + ' Mode'"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Feedback Notification System -->
+        <div x-show="feedback.showFeedback" 
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 transform translate-x-full"
+             x-transition:enter-end="opacity-100 transform translate-x-0"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 transform translate-x-0"
+             x-transition:leave-end="opacity-0 transform translate-x-full"
+             class="fixed top-4 right-4 z-50 max-w-sm w-full">
+            <div class="bg-white rounded-lg shadow-lg border-l-4 p-4"
+                 :class="{
+                     'border-blue-500': feedback.feedbackType === 'info',
+                     'border-green-500': feedback.feedbackType === 'success',
+                     'border-yellow-500': feedback.feedbackType === 'warning',
+                     'border-red-500': feedback.feedbackType === 'error'
+                 }">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <div class="w-6 h-6 rounded-full flex items-center justify-center"
+                             :class="{
+                                 'bg-blue-100': feedback.feedbackType === 'info',
+                                 'bg-green-100': feedback.feedbackType === 'success',
+                                 'bg-yellow-100': feedback.feedbackType === 'warning',
+                                 'bg-red-100': feedback.feedbackType === 'error'
+                             }">
+                            <span class="text-sm"
+                                  :class="{
+                                      'text-blue-600': feedback.feedbackType === 'info',
+                                      'text-green-600': feedback.feedbackType === 'success',
+                                      'text-yellow-600': feedback.feedbackType === 'warning',
+                                      'text-red-600': feedback.feedbackType === 'error'
+                                  }">
+                                <span x-show="feedback.feedbackType === 'info'">ℹ️</span>
+                                <span x-show="feedback.feedbackType === 'success'">✅</span>
+                                <span x-show="feedback.feedbackType === 'warning'">⚠️</span>
+                                <span x-show="feedback.feedbackType === 'error'">❌</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <p class="text-sm font-medium text-gray-900" 
+                           x-text="feedback.currentFeedback?.message"></p>
+                        <p class="text-xs text-gray-500 mt-1" 
+                           x-text="feedback.currentFeedback?.timestamp?.toLocaleTimeString()"></p>
+                    </div>
+                    <div class="ml-4 flex-shrink-0">
+                        <button @click="hideFeedback()" 
+                                class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback History Panel -->
+        <div x-show="feedbackPanelOpen" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 transform -translate-y-2"
+             x-transition:enter-end="opacity-100 transform translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 transform translate-y-0"
+             x-transition:leave-end="opacity-0 transform -translate-y-2"
+             class="fixed bottom-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-40 max-w-sm w-full mx-4"
+             @click.away="feedbackPanelOpen = false">
+            <div class="space-y-3">
+                <!-- Header -->
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-800">Feedback History</h3>
+                    <div class="flex space-x-2">
+                        <button @click="clearFeedbackHistory()" 
+                                class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200 transition-colors">
+                            Clear
+                        </button>
+                        <button @click="feedbackPanelOpen = false" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback History List -->
+                <div class="max-h-64 overflow-y-auto space-y-2">
+                    <template x-for="item in getFeedbackHistory()" :key="item.id">
+                        <div class="flex items-start space-x-2 p-2 rounded border-l-2"
+                             :class="{
+                                 'border-blue-500 bg-blue-50': item.type === 'info',
+                                 'border-green-500 bg-green-50': item.type === 'success',
+                                 'border-yellow-500 bg-yellow-50': item.type === 'warning',
+                                 'border-red-500 bg-red-50': item.type === 'error'
+                             }">
+                            <div class="flex-shrink-0 mt-0.5">
+                                <span class="text-xs"
+                                      :class="{
+                                          'text-blue-600': item.type === 'info',
+                                          'text-green-600': item.type === 'success',
+                                          'text-yellow-600': item.type === 'warning',
+                                          'text-red-600': item.type === 'error'
+                                      }">
+                                    <span x-show="item.type === 'info'">ℹ️</span>
+                                    <span x-show="item.type === 'success'">✅</span>
+                                    <span x-show="item.type === 'warning'">⚠️</span>
+                                    <span x-show="item.type === 'error'">❌</span>
+                                </span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs text-gray-900" x-text="item.message"></p>
+                                <p class="text-xs text-gray-500" x-text="item.timestamp?.toLocaleTimeString()"></p>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <div x-show="getFeedbackHistory().length === 0" class="text-center py-4">
+                        <p class="text-sm text-gray-500">No feedback history yet</p>
                     </div>
                 </div>
             </div>
