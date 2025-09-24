@@ -505,8 +505,8 @@ function app() {
                 // Initialize service worker (Task 4.6)
                 this.initServiceWorker();
                 
-                // Start loading sequence (Task 6.2)
-                this.startLoadingSequence();
+                // Start loading sequence (Task 6.2) - DISABLED to prevent modal
+                // this.startLoadingSequence();
                 
                 // Load saved settings (Task 6.4)
                 this.loadSettings();
@@ -2074,9 +2074,9 @@ function app() {
             // Reset and reinitialize service worker for new connection speed (Task 4.6)
             this.resetServiceWorker();
             
-            // Reset and restart loading sequence for new connection speed (Task 6.2)
+            // Reset and restart loading sequence for new connection speed (Task 6.2) - DISABLED to prevent modal
             this.resetLoadingStates();
-            this.startLoadingSequence();
+            // this.startLoadingSequence();
             
             // Auto-adjust progressive disclosure for new connection speed (Task 6.6)
             this.autoAdjustProgressiveDisclosure();
