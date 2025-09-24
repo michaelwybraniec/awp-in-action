@@ -502,6 +502,9 @@ function app() {
         apply3GOptimizations() {
             console.log('Applying 3G-first optimizations...');
             
+            // Detect mobile device
+            this.detectMobileDevice();
+            
             // Start with medium (3G) assumptions
             this.currentLevel = 'medium';
             this.connectionSpeed = '3G (Detecting...)';
@@ -514,6 +517,11 @@ function app() {
             
             // Apply medium optimizations immediately
             this.applyOptimizations('medium');
+            
+            // Apply mobile-specific optimizations
+            if (this.isMobile) {
+                this.applyMobileOptimizations();
+            }
         },
 
         // Non-blocking connection detection
@@ -1169,12 +1177,32 @@ function app() {
         // Update connection status indicator
         updateConnectionStatus(level) {
             const statusMap = {
-                slow: { color: 'bg-red-400', text: 'Slow Connection' },
-                medium: { color: 'bg-yellow-400', text: 'Medium Connection' },
-                fast: { color: 'bg-green-400', text: 'Fast Connection' }
+                slow: { 
+                    color: 'bg-red-400', 
+                    text: '2G/3G Slow',
+                    description: 'Optimized for slow connections',
+                    icon: '🐌'
+                },
+                medium: { 
+                    color: 'bg-yellow-400', 
+                    text: '3G Medium',
+                    description: 'Balanced performance',
+                    icon: '⚡'
+                },
+                fast: { 
+                    color: 'bg-green-400', 
+                    text: '4G/LTE Fast',
+                    description: 'Full features enabled',
+                    icon: '🚀'
+                }
             };
             
-            this.connectionStatus = statusMap[level] || { color: 'bg-gray-400', text: 'Unknown' };
+            this.connectionStatus = statusMap[level] || { 
+                color: 'bg-gray-400', 
+                text: 'Unknown',
+                description: 'Detecting connection...',
+                icon: '❓'
+            };
         },
 
         // Apply optimizations based on connection speed
@@ -3382,23 +3410,23 @@ function app() {
             
             // Determine current stage
             if (this.loadingStates.initial) {
-                this.loadingProgress.stage = 'initializing';
+                this.loadingProgress.stage = '🚀 Initializing App...';
             } else if (this.loadingStates.optimization) {
-                this.loadingProgress.stage = 'optimizing';
+                this.loadingProgress.stage = '⚡ Optimizing for Connection...';
             } else if (this.loadingStates.features) {
-                this.loadingProgress.stage = 'loading features';
+                this.loadingProgress.stage = '🔧 Loading Core Features...';
             } else if (this.loadingStates.content) {
-                this.loadingProgress.stage = 'loading content';
+                this.loadingProgress.stage = '📄 Loading Content...';
             } else if (this.loadingStates.images) {
-                this.loadingProgress.stage = 'loading images';
+                this.loadingProgress.stage = '🖼️ Loading Images...';
             } else if (this.loadingStates.animations) {
-                this.loadingProgress.stage = 'loading animations';
+                this.loadingProgress.stage = '✨ Loading Animations...';
             } else if (this.loadingStates.charts) {
-                this.loadingProgress.stage = 'loading charts';
+                this.loadingProgress.stage = '📊 Loading Charts...';
             } else if (this.loadingStates.modules) {
-                this.loadingProgress.stage = 'loading modules';
+                this.loadingProgress.stage = '🧩 Loading Modules...';
             } else {
-                this.loadingProgress.stage = 'complete';
+                this.loadingProgress.stage = '✅ Ready!';
             }
         },
 
@@ -4704,6 +4732,188 @@ function app() {
             const total = Object.keys(features).length;
             
             return Math.round((supported / total) * 100);
+        }
+        },
+
+        // Detect mobile device
+        detectMobileDevice() {
+            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+            const isMobile = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent);
+            const isTablet = /ipad|android(?!.*mobile)/i.test(userAgent);
+            const isPhone = isMobile && !isTablet;
+            
+            this.isMobile = isMobile;
+            this.isTablet = isTablet;
+            this.isPhone = isPhone;
+            
+            console.log(`Device detected: Mobile: ${isMobile}, Tablet: ${isTablet}, Phone: ${isPhone}`);
+            
+            return { isMobile, isTablet, isPhone };
+        },
+
+        // Apply mobile-specific optimizations
+        applyMobileOptimizations() {
+            console.log('Applying mobile optimizations...');
+            
+            // Add mobile-specific CSS classes
+            document.body.classList.add('mobile-optimized');
+            
+            // Optimize touch interactions
+            this.optimizeTouchInteractions();
+            
+            // Optimize viewport for mobile
+            this.optimizeMobileViewport();
+            
+            // Add pull-to-refresh functionality
+            this.addPullToRefresh();
+            
+            // Optimize images for mobile
+            this.optimizeImagesForMobile();
+        },
+
+        // Optimize touch interactions
+        optimizeTouchInteractions() {
+            // Add touch-friendly button sizes
+            const buttons = document.querySelectorAll('button, .btn');
+            buttons.forEach(button => {
+                button.style.minHeight = '44px'; // iOS recommended touch target
+                button.style.minWidth = '44px';
+            });
+            
+            // Add touch feedback
+            document.addEventListener('touchstart', (e) => {
+                if (e.target.matches('button, .btn, [role="button"]')) {
+                    e.target.style.opacity = '0.7';
+                }
+            });
+            
+            document.addEventListener('touchend', (e) => {
+                if (e.target.matches('button, .btn, [role="button"]')) {
+                    e.target.style.opacity = '1';
+                }
+            });
+        },
+
+        // Optimize mobile viewport
+        optimizeMobileViewport() {
+            // Prevent zoom on input focus
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    if (this.isPhone) {
+                        document.querySelector('meta[name="viewport"]').content = 
+                            'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                    }
+                });
+                
+                input.addEventListener('blur', () => {
+                    if (this.isPhone) {
+                        document.querySelector('meta[name="viewport"]').content = 
+                            'width=device-width, initial-scale=1.0';
+                    }
+                });
+            });
+        },
+
+        // Add pull-to-refresh functionality
+        addPullToRefresh() {
+            let startY = 0;
+            let currentY = 0;
+            let isPulling = false;
+            
+            document.addEventListener('touchstart', (e) => {
+                if (window.scrollY === 0) {
+                    startY = e.touches[0].clientY;
+                    isPulling = true;
+                }
+            });
+            
+            document.addEventListener('touchmove', (e) => {
+                if (isPulling && window.scrollY === 0) {
+                    currentY = e.touches[0].clientY;
+                    const pullDistance = currentY - startY;
+                    
+                    if (pullDistance > 0) {
+                        e.preventDefault();
+                        this.showPullToRefreshIndicator(pullDistance);
+                    }
+                }
+            });
+            
+            document.addEventListener('touchend', () => {
+                if (isPulling) {
+                    const pullDistance = currentY - startY;
+                    if (pullDistance > 100) {
+                        this.triggerRefresh();
+                    }
+                    this.hidePullToRefreshIndicator();
+                    isPulling = false;
+                }
+            });
+        },
+
+        // Show pull-to-refresh indicator
+        showPullToRefreshIndicator(distance) {
+            // Create or update pull-to-refresh indicator
+            let indicator = document.getElementById('pull-to-refresh');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'pull-to-refresh';
+                indicator.innerHTML = '🔄 Pull to refresh';
+                indicator.style.cssText = `
+                    position: fixed;
+                    top: -50px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(0,0,0,0.8);
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                    z-index: 1000;
+                    transition: top 0.3s ease;
+                `;
+                document.body.appendChild(indicator);
+            }
+            
+            const progress = Math.min(distance / 100, 1);
+            indicator.style.top = `${-50 + (progress * 50)}px`;
+            indicator.style.opacity = progress;
+        },
+
+        // Hide pull-to-refresh indicator
+        hidePullToRefreshIndicator() {
+            const indicator = document.getElementById('pull-to-refresh');
+            if (indicator) {
+                indicator.style.top = '-50px';
+                indicator.style.opacity = '0';
+            }
+        },
+
+        // Trigger refresh
+        triggerRefresh() {
+            console.log('Pull-to-refresh triggered');
+            this.showFeedback('🔄 Refreshing...', 'info', 2000);
+            
+            // Reload the page
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        },
+
+        // Optimize images for mobile
+        optimizeImagesForMobile() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                // Add loading="lazy" for better performance
+                img.loading = 'lazy';
+                
+                // Optimize image sizes for mobile
+                if (this.isPhone) {
+                    img.style.maxWidth = '100%';
+                    img.style.height = 'auto';
+                }
+            });
         }
     }
 }
