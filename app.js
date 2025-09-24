@@ -2973,6 +2973,40 @@ function app() {
                 return window.networkTester.isRunning ? 'Running Tests' : 'Ready';
             }
             return 'Not Available';
+        },
+
+        // Get optimization validation results (Task 5.4)
+        getOptimizationValidationResults() {
+            if (window.optimizationValidator) {
+                return window.optimizationValidator.getValidationResults();
+            }
+            return null;
+        },
+
+        // Get optimization effectiveness score (Task 5.4)
+        getOptimizationEffectivenessScore() {
+            const results = this.getOptimizationValidationResults();
+            if (!results || !results.effectiveness) return 0;
+            
+            let totalScore = 0;
+            let featureCount = 0;
+            
+            for (const [feature, effectiveness] of Object.entries(results.effectiveness)) {
+                if (effectiveness.effectiveness !== undefined) {
+                    totalScore += effectiveness.effectiveness;
+                    featureCount++;
+                }
+            }
+            
+            return featureCount > 0 ? Math.round(totalScore / featureCount) : 0;
+        },
+
+        // Get validation status (Task 5.4)
+        getOptimizationValidationStatus() {
+            if (window.optimizationValidator) {
+                return window.optimizationValidator.isValidating ? 'Validating' : 'Ready';
+            }
+            return 'Not Available';
         }
     }
 }
