@@ -204,6 +204,19 @@ function app() {
             }
         },
 
+        // Help system (Task 7.6)
+        helpSystem: {
+            enabled: false,
+            system: null,
+            preferences: {
+                showTooltips: true,
+                enableContextualHelp: true,
+                enableGuidedTour: true,
+                enableHelpPanel: true,
+                enableKeyboardShortcuts: true
+            }
+        },
+
         // Code splitting state (Task 4.1)
         loadedModules: {
             essential: false,
@@ -467,6 +480,10 @@ function app() {
                 // Initialize optimization analytics (Task 7.4)
                 this.loadOptimizationAnalyticsSettings();
                 this.initOptimizationAnalytics();
+                
+                // Initialize help system (Task 7.6)
+                this.loadHelpSystemSettings();
+                this.initHelpSystem();
                 
                 // Start metrics updates
                 setInterval(() => {
@@ -4422,6 +4439,104 @@ function app() {
                     };
                 } catch (error) {
                     console.error('Failed to load optimization analytics settings:', error);
+                }
+            }
+        },
+
+        // Help system management (Task 7.6)
+        initHelpSystem() {
+            if (window.HelpSystem) {
+                this.helpSystem.enabled = true;
+                this.helpSystem.system = new window.HelpSystem({
+                    enableTooltips: this.helpSystem.preferences.showTooltips,
+                    enableContextualHelp: this.helpSystem.preferences.enableContextualHelp,
+                    enableGuidedTour: this.helpSystem.preferences.enableGuidedTour,
+                    enableHelpPanel: this.helpSystem.preferences.enableHelpPanel,
+                    enableKeyboardShortcuts: this.helpSystem.preferences.enableKeyboardShortcuts
+                });
+                
+                this.showFeedback('❓ Help system initialized', 'success', 3000);
+            } else {
+                console.log('Help system not available');
+            }
+        },
+
+        toggleHelpSystem() {
+            if (this.helpSystem.system) {
+                this.helpSystem.system.toggle();
+            } else {
+                this.showFeedback('⚠️ Help system not available', 'warning', 3000);
+            }
+        },
+
+        showHelpSystem() {
+            if (this.helpSystem.system) {
+                this.helpSystem.system.show();
+            } else {
+                this.showFeedback('⚠️ Help system not available', 'warning', 3000);
+            }
+        },
+
+        hideHelpSystem() {
+            if (this.helpSystem.system) {
+                this.helpSystem.system.hide();
+            }
+        },
+
+        startGuidedTour() {
+            if (this.helpSystem.system) {
+                this.helpSystem.system.startGuidedTour();
+            } else {
+                this.showFeedback('⚠️ Guided tour not available', 'warning', 3000);
+            }
+        },
+
+        showTooltips() {
+            if (this.helpSystem.system) {
+                this.helpSystem.system.showTooltips();
+            } else {
+                this.showFeedback('⚠️ Tooltips not available', 'warning', 3000);
+            }
+        },
+
+        setHelpSystemPreference(preference, value) {
+            this.helpSystem.preferences[preference] = value;
+            
+            if (this.helpSystem.system) {
+                // Reinitialize help system with new preferences
+                this.helpSystem.system = new window.HelpSystem({
+                    enableTooltips: this.helpSystem.preferences.showTooltips,
+                    enableContextualHelp: this.helpSystem.preferences.enableContextualHelp,
+                    enableGuidedTour: this.helpSystem.preferences.enableGuidedTour,
+                    enableHelpPanel: this.helpSystem.preferences.enableHelpPanel,
+                    enableKeyboardShortcuts: this.helpSystem.preferences.enableKeyboardShortcuts
+                });
+            }
+            
+            this.showFeedback(`❓ ${preference} preference updated`, 'info', 3000);
+        },
+
+        saveHelpSystemSettings() {
+            const helpData = {
+                preferences: this.helpSystem.preferences,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('help-system-settings', JSON.stringify(helpData));
+            this.showFeedback('❓ Help system settings saved', 'success', 3000);
+        },
+
+        loadHelpSystemSettings() {
+            const savedSettings = localStorage.getItem('help-system-settings');
+            if (savedSettings) {
+                try {
+                    const helpData = JSON.parse(savedSettings);
+                    this.helpSystem.preferences = { 
+                        ...this.helpSystem.preferences, 
+                        ...helpData.preferences 
+                    };
+                } catch (error) {
+                    console.error('Failed to load help system settings:', error);
                 }
             }
         }

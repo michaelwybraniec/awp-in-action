@@ -928,7 +928,8 @@
                         <div class="flex items-center space-x-3">
                             <!-- Connection Speed Indicator -->
                             <div class="flex items-center space-x-2 bg-gray-50 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors duration-200"
-                                 @click="statusPanelOpen = !statusPanelOpen">
+                                 @click="statusPanelOpen = !statusPanelOpen"
+                                 data-help="connection-status">
                             <div class="connection-indicator" 
                                  :class="{
                                      'slow': isSlowConnection,
@@ -1008,7 +1009,8 @@
                         <div class="flex items-center space-x-2">
                             <button @click="toggleSettingsPanel()" 
                                     class="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-200"
-                                    :class="{ 'bg-gray-200': settings.panelOpen }">
+                                    :class="{ 'bg-gray-200': settings.panelOpen }"
+                                    data-help="settings">
                                 <span class="flex items-center space-x-1">
                                     <span>⚙️</span>
                                     <span x-show="settings.manualMode">M</span>
@@ -1032,7 +1034,8 @@
                         <div class="flex items-center space-x-2">
                             <button @click="toggleProgressiveDisclosurePanel()" 
                                     class="text-xs px-2 py-1 rounded bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors duration-200"
-                                    :class="{ 'bg-orange-200': progressiveDisclosure.panelOpen }">
+                                    :class="{ 'bg-orange-200': progressiveDisclosure.panelOpen }"
+                                    data-help="progressive-disclosure">
                                 <span class="flex items-center space-x-1">
                                     <span>📊</span>
                                     <span x-show="progressiveDisclosure.userOverride">M</span>
@@ -1042,7 +1045,8 @@
                             <!-- Production Monitoring Toggle -->
                             <button @click="toggleProductionDashboard()" 
                                     class="text-xs px-2 py-1 rounded bg-green-100 text-green-700 hover:bg-green-200 transition-colors duration-200"
-                                    :class="{ 'bg-green-200': productionMonitoring.enabled }">
+                                    :class="{ 'bg-green-200': productionMonitoring.enabled }"
+                                    data-help="analytics">
                                 <span class="flex items-center space-x-1">
                                     <span>📈</span>
                                     <span x-show="productionMonitoring.enabled">P</span>
@@ -1052,10 +1056,22 @@
                             <!-- Optimization Analytics Toggle -->
                             <button @click="toggleOptimizationAnalyticsDashboard()" 
                                     class="text-xs px-2 py-1 rounded bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors duration-200"
-                                    :class="{ 'bg-blue-200': optimizationAnalytics.enabled }">
+                                    :class="{ 'bg-blue-200': optimizationAnalytics.enabled }"
+                                    data-help="analytics">
                                 <span class="flex items-center space-x-1">
                                     <span>📊</span>
                                     <span x-show="optimizationAnalytics.enabled">A</span>
+                                </span>
+                            </button>
+                            
+                            <!-- Help System Toggle -->
+                            <button @click="toggleHelpSystem()" 
+                                    class="text-xs px-2 py-1 rounded bg-purple-100 text-purple-700 hover:bg-purple-200 transition-colors duration-200"
+                                    :class="{ 'bg-purple-200': helpSystem.enabled }"
+                                    data-help="help">
+                                <span class="flex items-center space-x-1">
+                                    <span>❓</span>
+                                    <span x-show="helpSystem.enabled">H</span>
                                 </span>
                             </button>
                         </div>
@@ -2404,6 +2420,9 @@
     <script src="optimization-analytics.js"></script>
     <script src="analytics-dashboard.js"></script>
     <script src="analytics-api.js"></script>
+    
+    <!-- Help System (Task 7.6) -->
+    <script src="help-system.js"></script>
 </body>
 </html>
                                         </div>
@@ -3115,5 +3134,8 @@
     <script src="optimization-analytics.js"></script>
     <script src="analytics-dashboard.js"></script>
     <script src="analytics-api.js"></script>
+    
+    <!-- Help System (Task 7.6) -->
+    <script src="help-system.js"></script>
 </body>
 </html>
