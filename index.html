@@ -1029,6 +1029,17 @@
                                     <span x-show="advancedCaching.enabled">C</span>
                                 </span>
                             </button>
+                            
+                            <!-- Automated Testing Toggle -->
+                            <button @click="runAllTests()" 
+                                    class="text-xs px-2 py-1 rounded bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors duration-200"
+                                    :class="{ 'bg-emerald-200': automatedTesting.enabled }"
+                                    data-help="automated-testing">
+                                <span class="flex items-center space-x-1">
+                                    <span>🧪</span>
+                                    <span x-show="automatedTesting.enabled">T</span>
+                                </span>
+                            </button>
                         </div>
 
                     </div>
@@ -2120,5 +2131,8 @@
     
     <!-- Advanced Caching System -->
     <script type="module" src="advanced-caching-system.js"></script>
+    
+    <!-- Automated Testing Framework -->
+    <script type="module" src="automated-testing-framework.js"></script>
 </body>
 </html>

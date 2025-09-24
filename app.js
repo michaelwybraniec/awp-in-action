@@ -229,6 +229,13 @@ function app() {
             system: null,
             stats: null
         },
+        
+        // Automated testing framework (AWP Next)
+        automatedTesting: {
+            enabled: false,
+            framework: null,
+            results: null
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -503,6 +510,9 @@ function app() {
                 
                 // Initialize advanced caching system (AWP Next)
                 this.initAdvancedCaching();
+                
+                // Initialize automated testing framework (AWP Next)
+                this.initAutomatedTesting();
                 
                 // Start metrics updates
                 setInterval(() => {
@@ -4642,6 +4652,48 @@ function app() {
                 this.advancedCaching.system.clear();
                 this.showFeedback('🗑️ Advanced cache cleared', 'success', 3000);
             }
+        },
+        
+        // Automated testing management (AWP Next)
+        initAutomatedTesting() {
+            if (window.AutomatedTestingFramework) {
+                this.automatedTesting.framework = new window.AutomatedTestingFramework({
+                    enablePerformanceTesting: true,
+                    enableFunctionalityTesting: true,
+                    enableRegressionTesting: true,
+                    enableAccessibilityTesting: true,
+                    enableCrossBrowserTesting: true
+                });
+                
+                this.automatedTesting.enabled = true;
+                this.showFeedback('🧪 Automated testing framework initialized', 'success', 3000);
+            } else {
+                console.log('Automated testing framework not available');
+            }
+        },
+        
+        async runAllTests() {
+            if (this.automatedTesting.framework) {
+                const results = await this.automatedTesting.framework.runAllTests();
+                this.automatedTesting.results = results;
+                this.showFeedback('🧪 All tests completed', 'success', 3000);
+                return results;
+            }
+            return null;
+        },
+        
+        getTestResults() {
+            if (this.automatedTesting.framework) {
+                return this.automatedTesting.framework.getTestResults();
+            }
+            return null;
+        },
+        
+        getTestReport() {
+            if (this.automatedTesting.framework) {
+                return this.automatedTesting.framework.getTestReport();
+            }
+            return null;
         }
     }
 }
