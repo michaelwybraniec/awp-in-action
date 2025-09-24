@@ -3007,6 +3007,31 @@ function app() {
                 return window.optimizationValidator.isValidating ? 'Validating' : 'Ready';
             }
             return 'Not Available';
+        },
+
+        // Get browser compatibility results (Task 5.5)
+        getBrowserCompatibilityResults() {
+            if (window.browserCompatibilityTester) {
+                return window.browserCompatibilityTester.getCompatibilityResults();
+            }
+            return null;
+        },
+
+        // Get browser compatibility score (Task 5.5)
+        getBrowserCompatibilityScore() {
+            const results = this.getBrowserCompatibilityResults();
+            if (results && results.performance) {
+                return results.performance.compatibilityScore || 0;
+            }
+            return 0;
+        },
+
+        // Get browser info (Task 5.5)
+        getBrowserInfo() {
+            if (window.browserCompatibilityTester) {
+                return window.browserCompatibilityTester.browserInfo;
+            }
+            return { name: 'unknown', version: 'unknown' };
         }
     }
 }
