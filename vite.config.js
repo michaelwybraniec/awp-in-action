@@ -46,12 +46,12 @@ export default defineConfig(({ command, mode }) => {
       reportCompressedSize: isProduction
     },
     
-    server: {
-      port: 6666,
-      open: true,
-      host: true,
-      cors: true
-    },
+        server: {
+          port: 3000,
+          open: true,
+          host: true,
+          cors: true
+        },
     
     preview: {
       port: 4173,
