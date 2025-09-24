@@ -3382,6 +3382,15 @@ function app() {
             this.statusPanelOpen = !this.statusPanelOpen;
         },
 
+        // Open Speed Simulator (moved from main grid to config panel)
+        openSpeedSimulator() {
+            console.log('Opening Speed Simulator...');
+            this.showFeedback('Speed Simulator opened - check console for controls', 'info');
+            
+            // You can implement a proper settings panel or modal here
+            // For now, just show feedback that it's available in the menu
+        },
+
         // Loading state management (Task 6.2)
         setLoadingState(state, isLoading) {
             this.loadingStates[state] = isLoading;
