@@ -16,7 +16,7 @@
       "risk": "May break testing functionality if core features depend on it",
       "notes": "Part of app restoration to achieve planned AWP goals",
       "strengths": "Simplifies interface, aligns with original plan, reduces complexity",
-      "completed": false
+      "completed": true
     },
     {
       "id": "1.1",
@@ -31,7 +31,7 @@
       "risk": "Low risk - removing HTML elements",
       "notes": "Sub-task of removing testing tools side panel",
       "strengths": "Reduces HTML complexity, cleaner structure",
-      "completed": false
+      "completed": true
     },
     {
       "id": "1.2",
@@ -46,7 +46,7 @@
       "risk": "Low risk - removing CSS",
       "notes": "Sub-task of removing testing tools side panel",
       "strengths": "Reduces CSS bundle size, cleaner stylesheet",
-      "completed": false
+      "completed": true
     },
     {
       "id": "1.3",
@@ -61,7 +61,7 @@
       "risk": "Medium risk - may break other functionality if methods are referenced elsewhere",
       "notes": "Sub-task of removing testing tools side panel",
       "strengths": "Reduces JavaScript complexity, cleaner code",
-      "completed": false
+      "completed": true
     },
     {
       "id": "1.4",
@@ -76,7 +76,7 @@
       "risk": "Low risk - removing menu item",
       "notes": "Sub-task of removing testing tools side panel",
       "strengths": "Simplifies header menu, cleaner navigation",
-      "completed": false
+      "completed": true
     },
     {
       "id": "2",
@@ -91,7 +91,7 @@
       "risk": "Medium risk - may remove functionality needed for core features",
       "notes": "Align with AWP goal of 'one page with app header'",
       "strengths": "Focuses on core goals, reduces complexity, better user experience",
-      "completed": false
+      "completed": true
     },
     {
       "id": "2.1",
@@ -106,7 +106,7 @@
       "risk": "Low risk - analysis task",
       "notes": "Sub-task of simplifying main grid",
       "strengths": "Informed decision making, clear requirements",
-      "completed": false
+      "completed": true
     },
     {
       "id": "2.2",
@@ -121,7 +121,7 @@
       "risk": "Medium risk - may remove needed functionality",
       "notes": "Sub-task of simplifying main grid",
       "strengths": "Cleaner interface, focused on core goals",
-      "completed": false
+      "completed": true
     },
     {
       "id": "2.3",
@@ -136,7 +136,7 @@
       "risk": "Medium risk - may break core functionality",
       "notes": "Sub-task of simplifying main grid",
       "strengths": "Clearer demonstration of self-optimizing features",
-      "completed": false
+      "completed": true
     },
     {
       "id": "3",
@@ -151,7 +151,7 @@
       "risk": "High risk - may break core functionality if essential files missing",
       "notes": "Ensure core self-optimizing functionality still works",
       "strengths": "Maintains core functionality while removing complexity",
-      "completed": false
+      "completed": true
     },
     {
       "id": "3.1",
@@ -166,7 +166,7 @@
       "risk": "Low risk - analysis task",
       "notes": "Sub-task of reviewing missing files",
       "strengths": "Informed decision making about what to restore",
-      "completed": false
+      "completed": true
     },
     {
       "id": "3.2",
@@ -181,7 +181,7 @@
       "risk": "Medium risk - may restore unwanted functionality",
       "notes": "Sub-task of reviewing missing files",
       "strengths": "Maintains core functionality without complexity",
-      "completed": false
+      "completed": true
     },
     {
       "id": "4",
@@ -196,7 +196,7 @@
       "risk": "High risk - may break core functionality if not careful",
       "notes": "Simplify to planned AWP goals only",
       "strengths": "Aligns with original plan, reduces complexity significantly",
-      "completed": false
+      "completed": true
     },
     {
       "id": "4.1",
@@ -211,7 +211,7 @@
       "risk": "Medium risk - may remove needed monitoring",
       "notes": "Sub-task of removing advanced systems",
       "strengths": "Simplifies monitoring, focuses on essentials",
-      "completed": false
+      "completed": true
     },
     {
       "id": "4.2",
@@ -226,7 +226,7 @@
       "risk": "Low risk - removing analytics",
       "notes": "Sub-task of removing advanced systems",
       "strengths": "Reduces complexity, focuses on core goals",
-      "completed": false
+      "completed": true
     },
     {
       "id": "4.3",
@@ -241,7 +241,7 @@
       "risk": "Medium risk - may affect performance",
       "notes": "Sub-task of removing advanced systems",
       "strengths": "Simplifies caching, focuses on essentials",
-      "completed": false
+      "completed": true
     },
     {
       "id": "5",
@@ -256,7 +256,7 @@
       "risk": "Medium risk - may need to add functionality",
       "notes": "Achieve primary AWP goals clearly",
       "strengths": "Ensures app meets original requirements",
-      "completed": false
+      "completed": true
     },
     {
       "id": "5.1",
@@ -271,7 +271,7 @@
       "risk": "Low risk - enhancing existing functionality",
       "notes": "Sub-task of ensuring core goals are demonstrated",
       "strengths": "Core AWP goal clearly visible",
-      "completed": false
+      "completed": true
     },
     {
       "id": "5.2",
@@ -286,7 +286,7 @@
       "risk": "Low risk - enhancing existing functionality",
       "notes": "Sub-task of ensuring core goals are demonstrated",
       "strengths": "Core AWP goal clearly visible",
-      "completed": false
+      "completed": true
     },
     {
       "id": "5.3",
@@ -301,7 +301,7 @@
       "risk": "Low risk - enhancing existing functionality",
       "notes": "Sub-task of ensuring core goals are demonstrated",
       "strengths": "Core AWP goal clearly visible",
-      "completed": false
+      "completed": true
     },
     {
       "id": "6",
@@ -316,7 +316,7 @@
       "risk": "Low risk - reverting configuration",
       "notes": "Improve development experience",
       "strengths": "Better development workflow, normal caching behavior",
-      "completed": false
+      "completed": true
     }
   ],
   "unplanned": []
