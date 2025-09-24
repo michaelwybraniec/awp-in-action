@@ -242,6 +242,7 @@ function app() {
         optimizationAnalyticsDashboardOpen: false,
         helpSystemOpen: false,
         headerMenuOpen: false,
+        testingPanelOpen: false, // Side panel for testing tools
         
         // Advanced caching system (AWP Next)
         advancedCaching: {
@@ -3389,6 +3390,33 @@ function app() {
             
             // You can implement a proper settings panel or modal here
             // For now, just show feedback that it's available in the menu
+        },
+
+        // Toggle Testing Tools Side Panel
+        toggleTestingPanel() {
+            this.testingPanelOpen = !this.testingPanelOpen;
+            console.log('Testing panel toggled:', this.testingPanelOpen);
+        },
+
+        // User Analytics methods (Grid Item 4)
+        viewUserMetrics() {
+            console.log('Viewing user metrics...');
+            this.showFeedback('User metrics displayed', 'info');
+        },
+
+        viewBehaviorAnalytics() {
+            console.log('Viewing behavior analytics...');
+            this.showFeedback('Behavior analytics displayed', 'info');
+        },
+
+        viewConversionMetrics() {
+            console.log('Viewing conversion metrics...');
+            this.showFeedback('Conversion metrics displayed', 'info');
+        },
+
+        exportAnalyticsReport() {
+            console.log('Exporting analytics report...');
+            this.showFeedback('Analytics report exported', 'success');
         },
 
         // Loading state management (Task 6.2)
