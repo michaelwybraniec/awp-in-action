@@ -6,71 +6,34 @@
     <title>Self-Optimizing Frontend App</title>
     <!-- Critical CSS for immediate 3G loading -->
     <style>
-        /* Critical CSS - loads immediately for 3G */
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { 
-            height: 100vh;
-            margin: 0 !important;
-            padding: 0 !important;
-            overflow-x: hidden;
-            position: relative;
-        }
-        body { 
-            font-family: system-ui, -apple-system, sans-serif; 
-            line-height: 1.4; 
-            color: #333; 
-            background: #f8f9fa;
-            font-size: 14px;
-        }
-        .header { 
-            background: white; 
-            padding: 1rem; 
-            margin-bottom: 1rem; 
-            border-radius: 5px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-        .card { 
-            background: white; 
-            padding: 1rem; 
-            border-radius: 5px; 
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            margin-bottom: 1rem;
-        }
-        .status { 
-            display: inline-block; 
-            width: 10px; 
-            height: 10px; 
-            border-radius: 50%; 
-            margin-right: 5px;
-        }
-        .grid { display: grid; gap: 0.5rem; }
-        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
-        .btn { 
-            padding: 0.4rem 0.8rem; 
-            border: none; 
-            border-radius: 3px; 
-            cursor: pointer; 
-            font-size: 12px;
-            margin: 0.2rem;
-        }
-        .btn-primary { background: #007bff; color: white; }
-        .btn-secondary { background: #6c757d; color: white; }
-        .text-center { text-align: center; }
-        .mb-1 { margin-bottom: 0.5rem; }
-        .mb-2 { margin-bottom: 1rem; }
+        /* ===== CRITICAL CSS - CONSOLIDATED ===== */
         
-        /* Connection status colors */
-        .status-slow { background: #dc3545; }
-        .status-medium { background: #ffc107; }
-        .status-fast { background: #28a745; }
-        .status-unknown { background: #6c757d; }
+        /* Reset and Base Styles */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
         
-        /* Full Page Layout - Sticky Footer */
         html, body { 
             height: 100%;
             margin: 0;
             padding: 0;
+            overflow-x: hidden;
+            position: relative;
         }
+        
+        body { 
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            line-height: 1.6; 
+            color: #1f2937; 
+            background: #f9fafb;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Layout Structure */
         #app { 
             min-height: 100vh; 
             display: flex; 
@@ -78,6 +41,7 @@
             margin: 0;
             padding: 0;
         }
+        
         .header { 
             background: white; 
             border-bottom: 1px solid #e5e7eb;
@@ -85,11 +49,13 @@
             flex-shrink: 0;
             z-index: 50;
         }
+        
         .main { 
             flex: 1; 
             display: flex;
             flex-direction: column;
         }
+        
         .footer { 
             background: #ffffff; 
             color: #374151; 
@@ -98,6 +64,12 @@
             flex-shrink: 0;
             border-top: 1px solid #e5e7eb;
         }
+        
+        /* Connection Status Colors */
+        .status-slow { background: #dc3545; }
+        .status-medium { background: #ffc107; }
+        .status-fast { background: #28a745; }
+        .status-unknown { background: #6c757d; }
         
         /* 3G optimizations - no animations by default */
         .optimization-slow * { transition: none !important; }
@@ -1122,18 +1094,22 @@
         }
     </style>
     
-    <!-- Load app.js first -->
+    <!-- Load Tailwind CSS first -->
+    <link rel="stylesheet" href="src/input.css">
+    
+    <!-- Load app.js before Alpine.js -->
     <script type="module" src="app.js"></script>
     
-    <!-- Tailwind CSS will be loaded dynamically for fast connections -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Alpine.js configuration and initialization -->
     <script>
         // Alpine.js configuration
         document.addEventListener('alpine:init', () => {
             console.log('Alpine.js initialized');
         });
     </script>
-    <link rel="stylesheet" href="src/input.css">
+    
+    <!-- Load Alpine.js after app.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="optimization-medium">
     <div id="app" x-data="app()" x-init="init()">
@@ -1154,19 +1130,19 @@
                 <div class="flex justify-between items-center py-4">
                     <!-- Logo and Title Section -->
                     <div class="flex items-center space-x-4">
-                        <div class="flex items-center space-x-2">
-                            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                                <span class="text-white font-bold text-sm">SA</span>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
+                                <span class="text-white font-bold text-lg">SA</span>
                             </div>
+                            <div>
                             <h1 class="text-2xl font-bold text-gray-900">Self-Optimizing App</h1>
+                                <p class="text-sm text-gray-500 hidden sm:block">Adaptive Performance Dashboard</p>
                         </div>
-                        <div class="hidden md:block">
-                            <span class="text-sm text-gray-500">Adaptive Performance</span>
                         </div>
                     </div>
 
-                    <!-- Navigation and Status Section -->
-                    <div class="flex items-center space-x-6">
+                    <!-- Status and Controls Section -->
+                    <div class="flex items-center space-x-4">
 
                         <!-- Enhanced Connection Status Indicator -->
                         <div class="flex items-center space-x-3">
