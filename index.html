@@ -1048,6 +1048,16 @@
                                     <span x-show="productionMonitoring.enabled">P</span>
                                 </span>
                             </button>
+                            
+                            <!-- Optimization Analytics Toggle -->
+                            <button @click="toggleOptimizationAnalyticsDashboard()" 
+                                    class="text-xs px-2 py-1 rounded bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors duration-200"
+                                    :class="{ 'bg-blue-200': optimizationAnalytics.enabled }">
+                                <span class="flex items-center space-x-1">
+                                    <span>📊</span>
+                                    <span x-show="optimizationAnalytics.enabled">A</span>
+                                </span>
+                            </button>
                         </div>
 
                         <!-- Mobile Menu Button -->
@@ -2389,6 +2399,11 @@
     <script src="production-monitor.js"></script>
     <script src="performance-dashboard.js"></script>
     <script src="mock-api.js"></script>
+    
+    <!-- Optimization Analytics (Task 7.4) -->
+    <script src="optimization-analytics.js"></script>
+    <script src="analytics-dashboard.js"></script>
+    <script src="analytics-api.js"></script>
 </body>
 </html>
                                         </div>
@@ -3095,5 +3110,10 @@
     <script src="production-monitor.js"></script>
     <script src="performance-dashboard.js"></script>
     <script src="mock-api.js"></script>
+    
+    <!-- Optimization Analytics (Task 7.4) -->
+    <script src="optimization-analytics.js"></script>
+    <script src="analytics-dashboard.js"></script>
+    <script src="analytics-api.js"></script>
 </body>
 </html>

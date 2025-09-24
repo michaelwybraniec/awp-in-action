@@ -183,6 +183,27 @@ function app() {
             }
         },
 
+        // Optimization analytics (Task 7.4)
+        optimizationAnalytics: {
+            enabled: false,
+            analytics: null,
+            dashboard: null,
+            metrics: {
+                effectiveness: {},
+                userEngagement: {},
+                conversionRate: {},
+                optimizationImpact: {}
+            },
+            preferences: {
+                showDashboard: false,
+                enableRealTimeAnalytics: true,
+                enableUserBehaviorTracking: true,
+                enableOptimizationEffectiveness: true,
+                enableA_BTesting: true,
+                updateInterval: 10000
+            }
+        },
+
         // Code splitting state (Task 4.1)
         loadedModules: {
             essential: false,
@@ -443,9 +464,14 @@ function app() {
                 this.loadProductionMonitoringSettings();
                 this.initProductionMonitoring();
                 
+                // Initialize optimization analytics (Task 7.4)
+                this.loadOptimizationAnalyticsSettings();
+                this.initOptimizationAnalytics();
+                
                 // Start metrics updates
                 setInterval(() => {
                     this.updateProductionMetrics();
+                    this.updateOptimizationAnalytics();
                 }, 10000); // Update every 10 seconds
                 
                 // Show initial feedback (Task 6.3)
@@ -4243,6 +4269,159 @@ function app() {
                     };
                 } catch (error) {
                     console.error('Failed to load production monitoring settings:', error);
+                }
+            }
+        },
+
+        // Optimization analytics management (Task 7.4)
+        initOptimizationAnalytics() {
+            // Check if we're in production
+            const isProduction = this.detectProductionEnvironment();
+            
+            if (isProduction && window.OptimizationAnalytics) {
+                this.optimizationAnalytics.enabled = true;
+                this.optimizationAnalytics.analytics = new window.OptimizationAnalytics({
+                    endpoint: '/api/analytics',
+                    enableTracking: true,
+                    enableRealTimeAnalytics: this.optimizationAnalytics.preferences.enableRealTimeAnalytics,
+                    enableUserBehaviorTracking: this.optimizationAnalytics.preferences.enableUserBehaviorTracking,
+                    enableOptimizationEffectiveness: this.optimizationAnalytics.preferences.enableOptimizationEffectiveness,
+                    enableA_BTesting: this.optimizationAnalytics.preferences.enableA_BTesting
+                });
+                
+                // Initialize dashboard if enabled
+                if (this.optimizationAnalytics.preferences.showDashboard && window.AnalyticsDashboard) {
+                    this.optimizationAnalytics.dashboard = new window.AnalyticsDashboard(
+                        this.optimizationAnalytics.analytics,
+                        {
+                            enableCharts: true,
+                            enableRealTimeUpdates: true,
+                            enableExport: true,
+                            updateInterval: this.optimizationAnalytics.preferences.updateInterval
+                        }
+                    );
+                }
+                
+                this.showFeedback('📊 Optimization analytics initialized', 'success', 3000);
+            } else {
+                console.log('Optimization analytics not available in development');
+            }
+        },
+
+        toggleOptimizationAnalyticsDashboard() {
+            if (this.optimizationAnalytics.dashboard) {
+                this.optimizationAnalytics.dashboard.toggle();
+                this.optimizationAnalytics.preferences.showDashboard = this.optimizationAnalytics.dashboard.isVisible;
+            } else if (this.optimizationAnalytics.enabled && window.AnalyticsDashboard) {
+                this.optimizationAnalytics.dashboard = new window.AnalyticsDashboard(
+                    this.optimizationAnalytics.analytics,
+                    {
+                        enableCharts: true,
+                        enableRealTimeUpdates: true,
+                        enableExport: true,
+                        updateInterval: this.optimizationAnalytics.preferences.updateInterval
+                    }
+                );
+                this.optimizationAnalytics.dashboard.show();
+                this.optimizationAnalytics.preferences.showDashboard = true;
+            } else {
+                this.showFeedback('⚠️ Optimization analytics not available', 'warning', 3000);
+            }
+        },
+
+        updateOptimizationAnalytics() {
+            if (this.optimizationAnalytics.enabled && this.optimizationAnalytics.analytics) {
+                const summary = this.optimizationAnalytics.analytics.getAnalyticsSummary();
+                const effectiveness = this.optimizationAnalytics.analytics.getOptimizationEffectiveness();
+                
+                this.optimizationAnalytics.metrics = {
+                    effectiveness: effectiveness,
+                    userEngagement: effectiveness.userEngagement,
+                    conversionRate: effectiveness.conversionRate,
+                    optimizationImpact: this.calculateOptimizationImpact(effectiveness)
+                };
+            }
+        },
+
+        calculateOptimizationImpact(effectiveness) {
+            const impact = {
+                connectionSpeed: effectiveness.connectionSpeed,
+                performanceImprovement: this.calculatePerformanceImprovement(effectiveness.performance),
+                engagementImprovement: this.calculateEngagementImprovement(effectiveness.userEngagement),
+                conversionImprovement: this.calculateConversionImprovement(effectiveness.conversionRate),
+                overallImpact: 0
+            };
+            
+            // Calculate overall impact score
+            impact.overallImpact = (
+                impact.performanceImprovement * 0.4 +
+                impact.engagementImprovement * 0.3 +
+                impact.conversionImprovement * 0.3
+            );
+            
+            return impact;
+        },
+
+        calculatePerformanceImprovement(performance) {
+            let score = 100;
+            
+            if (performance.lcp > 2500) score -= 20;
+            if (performance.fid > 100) score -= 20;
+            if (performance.cls > 0.1) score -= 20;
+            if (performance.fcp > 1800) score -= 20;
+            
+            return Math.max(0, score);
+        },
+
+        calculateEngagementImprovement(engagement) {
+            let score = 0;
+            
+            score += Math.min(engagement.maxScrollPercentage, 100);
+            score += Math.min(engagement.clickCount * 5, 50);
+            score += Math.min(engagement.timeOnPage / 1000 / 60 * 10, 30);
+            
+            return Math.min(100, score);
+        },
+
+        calculateConversionImprovement(conversion) {
+            return Math.min(100, conversion.rate * 10); // Scale conversion rate to 0-100
+        },
+
+        getOptimizationAnalytics() {
+            return this.optimizationAnalytics.metrics;
+        },
+
+        setOptimizationAnalyticsPreference(preference, value) {
+            this.optimizationAnalytics.preferences[preference] = value;
+            
+            if (preference === 'showDashboard' && value && this.optimizationAnalytics.enabled) {
+                this.toggleOptimizationAnalyticsDashboard();
+            }
+            
+            this.showFeedback(`📊 ${preference} preference updated`, 'info', 3000);
+        },
+
+        saveOptimizationAnalyticsSettings() {
+            const analyticsData = {
+                preferences: this.optimizationAnalytics.preferences,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('optimization-analytics-settings', JSON.stringify(analyticsData));
+            this.showFeedback('📊 Optimization analytics settings saved', 'success', 3000);
+        },
+
+        loadOptimizationAnalyticsSettings() {
+            const savedSettings = localStorage.getItem('optimization-analytics-settings');
+            if (savedSettings) {
+                try {
+                    const analyticsData = JSON.parse(savedSettings);
+                    this.optimizationAnalytics.preferences = { 
+                        ...this.optimizationAnalytics.preferences, 
+                        ...analyticsData.preferences 
+                    };
+                } catch (error) {
+                    console.error('Failed to load optimization analytics settings:', error);
                 }
             }
         }
