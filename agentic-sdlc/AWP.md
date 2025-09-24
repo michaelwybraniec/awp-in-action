@@ -217,6 +217,43 @@ Michael Wybraniec (ONE-FRONT.COM, OVERVIBING.COM)
   - **Priority**: Low - Code optimization
   - **Status**: ✅ COMPLETED - Removed unused mobileMenuOpen state variable
 
+### App Restoration to Achieve AWP Goals
+- [ ] 2.1: Remove testing tools side panel and restore simple interface
+  - **Issue**: Added complex testing tools side panel that wasn't requested in AWP goals
+  - **Solution**: Remove side panel, testing tools, and restore clean simple interface
+  - **Priority**: High - Restore to planned AWP goals
+  - **Status**: Pending
+
+- [ ] 2.2: Simplify main grid to focus on core self-optimizing features
+  - **Issue**: Current grid has 4 items (Speed Controls, Performance Monitor, Performance Dashboard, User Analytics) - too complex for simple app
+  - **Solution**: Reduce to essential items that demonstrate self-optimizing functionality
+  - **Priority**: High - Align with AWP goal of "one page with app header"
+  - **Status**: Pending
+
+- [ ] 2.3: Restore missing testing component files if needed for core functionality
+  - **Issue**: Deleted testing component files that might be needed for core self-optimizing features
+  - **Solution**: Review what was deleted and restore only what's needed for core functionality
+  - **Priority**: Medium - Ensure core functionality works
+  - **Status**: Pending
+
+- [ ] 2.4: Remove advanced systems that weren't in AWP goals
+  - **Issue**: Added advanced performance monitoring, analytics, caching systems not requested
+  - **Solution**: Remove advanced systems and keep only core self-optimizing functionality
+  - **Priority**: High - Simplify to planned goals
+  - **Status**: Pending
+
+- [ ] 2.5: Ensure app demonstrates core AWP goals clearly
+  - **Issue**: App should clearly show: speed detection, automatic optimization, connection status
+  - **Solution**: Make core self-optimizing features the main focus of the interface
+  - **Priority**: High - Achieve primary AWP goals
+  - **Status**: Pending
+
+- [ ] 2.6: Remove cache-busting headers that may cause development issues
+  - **Issue**: Added aggressive cache-busting headers that may interfere with development
+  - **Solution**: Remove or adjust cache-busting headers to normal development settings
+  - **Priority**: Low - Development experience
+  - **Status**: Pending
+
 
 ## Procedures
 
