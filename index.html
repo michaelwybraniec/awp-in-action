@@ -2397,11 +2397,66 @@
                         </div>
                     </div>
 
-
-
-
+                    <!-- Grid Item 6: Mobile Navigation -->
+                    <div class="grid-item bg-gradient-to-br from-purple-50 to-indigo-100 border border-purple-200" x-show="isMobile">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white text-sm">📱</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-purple-900">Mobile Navigation</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-sm text-purple-700/80 font-medium">
+                                Mobile-optimized navigation and controls
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button @click="toggleMobileMenu()" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-purple-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2" x-text="mobileMenuOpen ? '✕' : '☰'"></div>
+                                        <div class="text-xs font-medium text-purple-800">Menu</div>
+                                    </div>
+                                </button>
+                                <div class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-purple-200/50 shadow-sm">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">🏠</div>
+                                        <div class="text-xs font-medium text-purple-800">Home</div>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                    <!-- Grid Item 7: Mobile Controls -->
+                    <div class="grid-item bg-gradient-to-br from-teal-50 to-cyan-100 border border-teal-200" x-show="isMobile">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white text-sm">⚡</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-teal-900">Mobile Controls</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-sm text-teal-700/80 font-medium">
+                                Quick access to performance and settings
+                        </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button @click="setCurrentSection('performance')" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-teal-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">⚡</div>
+                                        <div class="text-xs font-medium text-teal-800">Performance</div>
+                    </div>
+                                </button>
+                                <button @click="setCurrentSection('settings')" class="p-3 bg-white/70 backdrop-blur-sm rounded-xl border border-teal-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+                                    <div class="text-center">
+                                        <div class="text-2xl mb-2">⚙️</div>
+                                        <div class="text-xs font-medium text-teal-800">Settings</div>
+                    </div>
+                                </button>
+                            </div>
+                            </div>
+                            </div>
+
+                        </div>
+                    </div>
         </main>
 
         <!-- Footer -->
@@ -2424,31 +2479,6 @@
                 </div>
             </div>
         </footer>
-        
-        <!-- Mobile Floating Action Button -->
-        <button class="mobile-fab" @click="toggleMobileMenu()" x-show="isMobile">
-            <span x-text="mobileMenuOpen ? '✕' : '☰'"></span>
-        </button>
-        
-        <!-- Mobile Bottom Navigation -->
-        <nav class="mobile-bottom-nav" x-show="isMobile">
-            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'home' }" @click="setCurrentSection('home')">
-                <div class="mobile-nav-icon">🏠</div>
-                <span>Home</span>
-            </a>
-            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'performance' }" @click="setCurrentSection('performance')">
-                <div class="mobile-nav-icon">⚡</div>
-                <span>Performance</span>
-            </a>
-            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'settings' }" @click="setCurrentSection('settings')">
-                <div class="mobile-nav-icon">⚙️</div>
-                <span>Settings</span>
-            </a>
-            <a href="#" class="mobile-nav-item" :class="{ 'active': currentSection === 'analytics' }" @click="setCurrentSection('analytics')">
-                <div class="mobile-nav-icon">📊</div>
-                <span>Analytics</span>
-            </a>
-        </nav>
     </div>
 
     <script type="module" src="speed-simulator.js"></script>
