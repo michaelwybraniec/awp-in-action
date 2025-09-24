@@ -232,6 +232,16 @@ function app() {
         touchStartY: 0,
         touchStartX: 0,
         
+        // UI state variables
+        statusPanelOpen: false,
+        feedbackPanelOpen: false,
+        settingsPanelOpen: false,
+        accessibilityPanelOpen: false,
+        progressiveDisclosurePanelOpen: false,
+        productionDashboardOpen: false,
+        optimizationAnalyticsDashboardOpen: false,
+        helpSystemOpen: false,
+        
         // Advanced caching system (AWP Next)
         advancedCaching: {
             enabled: false,
