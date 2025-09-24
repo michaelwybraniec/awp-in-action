@@ -1,0 +1,237 @@
+# Prometheus alerting rules for Self-Optimizing Frontend App
+# This file defines alerts for monitoring application health and performance
+
+groups:
+  # Application Health Alerts
+  - name: application_health
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="self-optimizing-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: self-optimizing-app
+        annotations:
+          summary: "Self-Optimizing App is down"
+          description: "The Self-Optimizing Frontend App has been down for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is above 10% for more than 2 minutes."
+
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is above 2 seconds for more than 5 minutes."
+
+  # Performance Alerts
+  - name: performance
+    rules:
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is above 90% for more than 5 minutes."
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is above 80% for more than 5 minutes."
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) < 0.1
+        for: 5m
+        labels:
+          severity: critical
+          service: self-optimizing-app
+        annotations:
+          summary: "Low disk space"
+          description: "Disk space is below 10% for more than 5 minutes."
+
+  # Network Alerts
+  - name: network
+    rules:
+      - alert: HighNetworkLatency
+        expr: probe_duration_seconds > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "High network latency"
+          description: "Network latency is above 5 seconds for more than 2 minutes."
+
+      - alert: SSLCertificateExpiring
+        expr: probe_ssl_earliest_cert_expiry - time() < 86400 * 30
+        for: 1h
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "SSL certificate expiring soon"
+          description: "SSL certificate will expire in less than 30 days."
+
+  # Database Alerts
+  - name: database
+    rules:
+      - alert: DatabaseDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: postgres
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "PostgreSQL database has been down for more than 1 minute."
+
+      - alert: DatabaseHighConnections
+        expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: postgres
+        annotations:
+          summary: "High database connections"
+          description: "Database connections are above 80% of maximum for more than 5 minutes."
+
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis is down"
+          description: "Redis has been down for more than 1 minute."
+
+  # Cache Alerts
+  - name: cache
+    rules:
+      - alert: LowCacheHitRate
+        expr: redis_keyspace_hits_total / (redis_keyspace_hits_total + redis_keyspace_misses_total) < 0.8
+        for: 10m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "Low cache hit rate"
+          description: "Cache hit rate is below 80% for more than 10 minutes."
+
+      - alert: HighCacheMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "High cache memory usage"
+          description: "Cache memory usage is above 90% for more than 5 minutes."
+
+  # Security Alerts
+  - name: security
+    rules:
+      - alert: HighFailedLoginAttempts
+        expr: rate(http_requests_total{status="401"}[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "High failed login attempts"
+          description: "Failed login attempts are above 10 per minute for more than 2 minutes."
+
+      - alert: SuspiciousActivity
+        expr: rate(http_requests_total{status="403"}[5m]) > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "Suspicious activity detected"
+          description: "Forbidden requests are above 5 per minute for more than 2 minutes."
+
+  # Business Logic Alerts
+  - name: business_logic
+    rules:
+      - alert: LowUserEngagement
+        expr: rate(user_sessions_total[1h]) < 10
+        for: 30m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "Low user engagement"
+          description: "User sessions are below 10 per hour for more than 30 minutes."
+
+      - alert: HighBounceRate
+        expr: rate(user_sessions_total{duration<30}[1h]) / rate(user_sessions_total[1h]) > 0.7
+        for: 30m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "High bounce rate"
+          description: "Bounce rate is above 70% for more than 30 minutes."
+
+      - alert: PerformanceDegradation
+        expr: histogram_quantile(0.95, rate(web_vitals_lcp_seconds_bucket[5m])) > 2.5
+        for: 5m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "Performance degradation detected"
+          description: "95th percentile LCP is above 2.5 seconds for more than 5 minutes."
+
+  # Infrastructure Alerts
+  - name: infrastructure
+    rules:
+      - alert: ContainerRestarting
+        expr: rate(container_start_time_seconds[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: self-optimizing-app
+        annotations:
+          summary: "Container restarting frequently"
+          description: "Container has restarted in the last 5 minutes."
+
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+          service: self-optimizing-app
+        annotations:
+          summary: "Pod crash looping"
+          description: "Pod has been restarting frequently for more than 5 minutes."
+
+      - alert: NodeNotReady
+        expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: kubernetes
+        annotations:
+          summary: "Kubernetes node not ready"
+          description: "Kubernetes node has been not ready for more than 1 minute."
