@@ -2884,6 +2884,17 @@ function app() {
             if (this.serviceWorker.offlineMode) {
                 this.cacheResourcesForOffline();
             }
+        },
+
+        // Get speed simulation status (Task 5.1)
+        getSpeedSimulationStatus() {
+            if (window.speedSimulator) {
+                const status = window.speedSimulator.getSimulationStatus();
+                if (status.isSimulating) {
+                    return `Simulating: ${status.currentSimulation.description}`;
+                }
+            }
+            return 'No Simulation';
         }
     }
 }
