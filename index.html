@@ -1018,6 +1018,17 @@
                                     <span x-show="advancedAnalytics.enabled">A</span>
                                 </span>
                             </button>
+                            
+                            <!-- Advanced Caching Toggle -->
+                            <button @click="clearAdvancedCache()" 
+                                    class="text-xs px-2 py-1 rounded bg-teal-100 text-teal-700 hover:bg-teal-200 transition-colors duration-200"
+                                    :class="{ 'bg-teal-200': advancedCaching.enabled }"
+                                    data-help="advanced-caching">
+                                <span class="flex items-center space-x-1">
+                                    <span>🗄️</span>
+                                    <span x-show="advancedCaching.enabled">C</span>
+                                </span>
+                            </button>
                         </div>
 
                     </div>
@@ -2106,5 +2117,8 @@
     <!-- Advanced Performance Monitoring -->
     <script type="module" src="advanced-performance-monitor.js"></script>
     <script type="module" src="advanced-analytics-dashboard.js"></script>
+    
+    <!-- Advanced Caching System -->
+    <script type="module" src="advanced-caching-system.js"></script>
 </body>
 </html>

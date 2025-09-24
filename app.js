@@ -222,6 +222,13 @@ function app() {
             monitor: null,
             dashboard: null
         },
+        
+        // Advanced caching system (AWP Next)
+        advancedCaching: {
+            enabled: false,
+            system: null,
+            stats: null
+        },
 
         // Code splitting state (Task 4.1)
         loadedModules: {
@@ -493,6 +500,9 @@ function app() {
                 
                 // Initialize advanced analytics (AWP Next)
                 this.initAdvancedAnalytics();
+                
+                // Initialize advanced caching system (AWP Next)
+                this.initAdvancedCaching();
                 
                 // Start metrics updates
                 setInterval(() => {
@@ -4593,6 +4603,45 @@ function app() {
                 return this.advancedAnalytics.monitor.exportData();
             }
             return null;
+        },
+        
+        // Advanced caching management (AWP Next)
+        initAdvancedCaching() {
+            if (window.AdvancedCachingSystem) {
+                this.advancedCaching.system = new window.AdvancedCachingSystem({
+                    enableIntelligentCaching: true,
+                    enablePredictiveCaching: true,
+                    enableAdaptivePolicies: true,
+                    enableCacheOptimization: true,
+                    enableCacheAnalytics: true
+                });
+                
+                this.advancedCaching.enabled = true;
+                this.showFeedback('🚀 Advanced caching system initialized', 'success', 3000);
+            } else {
+                console.log('Advanced caching system not available');
+            }
+        },
+        
+        getAdvancedCachingStats() {
+            if (this.advancedCaching.system) {
+                return this.advancedCaching.system.getStats();
+            }
+            return null;
+        },
+        
+        getAdvancedCachingAnalytics() {
+            if (this.advancedCaching.system) {
+                return this.advancedCaching.system.getAnalytics();
+            }
+            return null;
+        },
+        
+        async clearAdvancedCache() {
+            if (this.advancedCaching.system) {
+                this.advancedCaching.system.clear();
+                this.showFeedback('🗑️ Advanced cache cleared', 'success', 3000);
+            }
         }
     }
 }
